@@ -1,0 +1,11 @@
+/* PostTrace settings shared by everyone who opens this copy of the site.
+
+   youtubeApiKey: a YouTube Data API v3 browser key. It turns on exact
+   YouTube upload times and view counts on the Date & views page.
+   Restrict the key in Google Cloud to "YouTube Data API v3" and to your
+   site's address (Application restrictions > Websites), because anything
+   in this file is visible to visitors. Leave empty to let each person add
+   their own key on the Date & views page. */
+window.POSTTRACE_CONFIG = {
+  youtubeApiKey: ''
+};

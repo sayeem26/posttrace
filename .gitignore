@@ -1,0 +1,14 @@
+# Local audit artifacts & tool caches
+.impeccable/
+
+# Docs & obsolete proxy worker / unused legacy fonts (kept locally, excluded from public site repo)
+DESIGN.md
+PRODUCT.md
+worker/
+assets/fonts/public-sans-latin.woff2
+assets/fonts/public-sans-latin-ext.woff2
+
+# OS / temp files
+.DS_Store
+Thumbs.db
+*.log

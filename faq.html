@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>FAQ — PostTrace</title>
+  <meta name="description" content="How every PostTrace feature works: platform groups, Facebook, X and Bluesky filters, Find the First Post, watchlist, history and privacy.">
+  <meta name="author" content="Sayeem Hasan">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316181d'/%3E%3Ccircle cx='14' cy='14' r='6.5' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3Cpath d='M19 19l6 6' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="PostTrace home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10.5" cy="10.5" r="5.5" />
+            <path d="m19 19-4.2-4.2" />
+          </svg>
+        </span>
+        <span class="brand-name">PostTrace</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html#search">Search</a>
+        <a href="index.html#watchlist">Watchlist</a>
+        <a href="index.html#history">History</a>
+        <a href="tools.html">Date &amp; views</a>
+        <a href="faq.html" aria-current="page">FAQ</a>
+        <a href="credits.html">Credits</a>
+      </nav>
+      <a class="maker-link" href="https://www.facebook.com/sayeem.rs/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Sayeem Hasan on Facebook">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
+        <span>Sayeem Hasan</span>
+      </a>
+    </header>
+
+    <main class="page">
+      <div class="page-head">
+        <h1>Frequently asked questions</h1>
+        <p>How each part of PostTrace works, from your first search to tracing where a post started.</p>
+      </div>
+
+      <div class="faq-layout">
+        <nav class="faq-toc" aria-label="FAQ sections">
+          <ul><li><a href="#basics">The basics</a></li><li><a href="#searching">Searching</a></li><li><a href="#deep">More options: Facebook, X and Bluesky</a></li><li><a href="#first-post">Find the First Post</a></li><li><a href="#date-views">Post date &amp; views</a></li><li><a href="#saved">Watchlist and history</a></li><li><a href="#privacy">Privacy</a></li></ul>
+        </nav>
+        <div class="faq-body">
+        <section class="faq-group" id="basics" aria-labelledby="basics-h">
+          <h2 id="basics-h">The basics</h2>
+          <details class="faq-item">
+            <summary><span>What does PostTrace do?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>You type one keyword and PostTrace turns it into ready-made search links for 12 platforms. Each link opens that platform&rsquo;s own search page in a new tab, with any date or account filters you picked already applied. For platforms without a usable public search, it opens Google or DuckDuckGo restricted to that site instead.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>Is it really free? Are there limits?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>Yes. There is no account, no subscription and no daily limit. Search links are built by JavaScript on your own computer, so there is nothing to meter.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>Do I need to be signed in to the platforms?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>For Facebook, Instagram, LinkedIn, Threads, TikTok and X, you will usually see more results, and sometimes any results at all, only when you are signed in to that platform in the same browser. PostTrace never sees your login. It only opens the link; the platform uses your own session.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>What is saved, and where?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>Only your watchlist, your history and a note of which links you have already opened. All of it lives in this browser&rsquo;s local storage. Clearing your browser&rsquo;s site data removes it, and nothing is ever sent anywhere.</p></div>
+          </details>
+        </section>
+        <section class="faq-group" id="searching" aria-labelledby="searching-h">
+          <h2 id="searching-h">Searching</h2>
+          <details class="faq-item">
+            <summary><span>How do I run a search?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>Type a word, a <code>"phrase in quotes"</code> or a <code>#hashtag</code> and press <kbd>Enter</kbd> or <strong>Build links</strong>. Every platform button becomes active. Press <kbd>/</kbd> anywhere on the page to jump back to the search box.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>What do the four platform groups mean?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><ul><li><strong>Exact date:</strong> Facebook, X and Bluesky accept a specific day or a date range.</li><li><strong>Rolling window:</strong> LinkedIn, Reddit, YouTube and Google News only offer windows such as the past 24 hours or past week.</li><li><strong>Undated:</strong> Threads and TikTok have no date filter in their search links.</li><li><strong>Via search engine:</strong> Instagram, Telegram and WhatsApp Channels have no public search, so PostTrace searches Google or DuckDuckGo for pages on those sites. Results depend on what the search engine has indexed.</li></ul></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>What is the URL preview under the search box?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>It shows the full link a button will open. Point at or tab to any platform button and the preview updates. Use <strong>Copy URL</strong> to paste the exact query into your notes, or <strong>Open</strong> to launch it.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>Why did some buttons turn green?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>Green marks a link you have already opened for the current keyword in this browser, so you can see at a glance what is left to check.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>What does Copy share link do?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>It copies a PostTrace address with your keyword attached. Whoever opens it sees the page with the same keyword already filled in. The keyword stays in the part of the link after <code>#</code>, which browsers never send to a server.</p></div>
+          </details>
+        </section>
+        <section class="faq-group" id="deep" aria-labelledby="deep-h">
+          <h2 id="deep-h">More options: Facebook, X and Bluesky</h2>
+          <details class="faq-item">
+            <summary><span>Which filters can I use on Facebook?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>Open <strong>More options</strong> on the Facebook card. You can choose what to search for (posts, people, photos, videos, pages, places, events or groups), a date (one day, month, year or a range), a location ID, the person or page that posted, a group ID, public posts only, and newest first.</p><p><strong>Posted by</strong> and <strong>Public posts only</strong> use the same slot in Facebook&rsquo;s filter, so turning on one switches off the other. PostTrace tells you when this happens instead of dropping one silently.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>How do I find a numeric Facebook ID?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>Paste a profile, page, group or event link into the <strong>ID helper</strong>. If the number is in the link (for example <code>profile.php?id=…</code> or <code>/groups/123…</code>), PostTrace pulls it out instantly.</p><p>For pages with a name instead of a number, such as <code>facebook.com/nasa</code>, open the page, press <kbd>Ctrl</kbd>+<kbd>U</kbd> to view the source, search for <code>"userID"</code> or <code>"pageID"</code>, and paste the number you find. A browser tool cannot read Facebook pages directly, so this one step stays manual.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>Which filters can I use on X and Bluesky?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>Both support a day or date range, a specific account, mentions, language, words to exclude and an exact phrase. X also supports replies to an account, a minimum number of likes, media type and hiding replies.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>Why is my end date one day later in the link?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>X and Bluesky treat <code>until:</code> as &ldquo;before this day&rdquo;. PostTrace adds one day so that the end date you chose is included in the results.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>How do the date fields work?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>Click any date field to open the calendar. Click the month name at the top to jump to another month or year, and use the arrows to step through months. With the keyboard, press <kbd>Enter</kbd> to open the calendar, use the arrow keys to move between days, <kbd>Page Up</kbd> and <kbd>Page Down</kbd> to change months, and <kbd>Esc</kbd> to close it. You can also type a date straight into the field.</p><p>Number fields such as Year and Min likes have <strong>&minus;</strong> and <strong>+</strong> buttons. Hold one down to count faster.</p></div>
+          </details>
+        </section>
+        <section class="faq-group" id="first-post" aria-labelledby="first-post-h">
+          <h2 id="first-post-h">Find the First Post</h2>
+          <details class="faq-item">
+            <summary><span>What does Find the First Post do?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>It helps you find the earliest day a keyword or claim appeared on Facebook, X or Bluesky. Instead of scrolling back through months of results, you answer a short series of yes-or-no questions and PostTrace narrows the dates down for you.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>How do I use it?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><ol><li>Open <strong>More options</strong> on Facebook, X or Bluesky and choose the <strong>Find the First Post</strong> tab.</li><li>Set <strong>Not before</strong> (the earliest date it could be) and <strong>Seen on</strong> (a date you know it existed).</li><li>Click <strong>Check</strong>. The platform opens, showing only posts between your start date and the halfway point.</li><li>Come back and click <strong>Posts found</strong> or <strong>Nothing</strong>. The date window halves each time.</li><li>Repeat until a single day is left. A full year takes about nine steps.</li></ol><p>Made a wrong call? Use <strong>Undo</strong> to step back or <strong>Reset</strong> to start again.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>How reliable is the result?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>It can only be as good as the platform&rsquo;s own search. Deleted, private or unindexed posts will not appear, and Facebook applies date filters loosely. Treat the result as a strong lead and confirm it by opening the post itself.</p></div>
+          </details>
+        </section>
+        <section class="faq-group" id="date-views" aria-labelledby="date-views-h">
+          <h2 id="date-views-h">Post date &amp; views</h2>
+          <details class="faq-item">
+            <summary><span>What can the Date &amp; views page tell me?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>Paste a post link and it shows exactly when the post went up, in Bangladesh time (UTC+6), along with the time in UTC. It works for four things:</p><ul><li><strong>TikTok upload time</strong>, read from the video ID in the link.</li><li><strong>TikTok views</strong>, plus likes, comments, shares and saves.</li><li><strong>YouTube upload time</strong> and views.</li><li><strong>Instagram post time</strong> for posts and reels, read from the post code in the link.</li></ul></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>How can a link contain the upload time?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>TikTok and Instagram build each post&rsquo;s ID from a clock reading taken when the post is created. PostTrace reverses that calculation in your browser, so the time is accurate to the second and needs no connection to TikTok or Instagram. Instagram&rsquo;s time marks when the post was created, which can be a few seconds before it became public.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>Where do TikTok views and YouTube dates come from?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>Both are fetched straight from your browser. There is no PostTrace server in between.</p><ul><li><strong>TikTok views</strong> come from tikwm.com, a free public service that reads TikTok&rsquo;s public numbers. The TikTok link you check is sent to tikwm.com.</li><li><strong>YouTube upload times and views</strong> come from YouTube&rsquo;s official Data API. This needs a free API key, which you can add on the Date &amp; views page. Without a key you still get the title and an approximate view count from the Return YouTube Dislike project.</li></ul><p>TikTok and Instagram upload times never need any of this, because they are read from the link itself.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>Which links work?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>Full TikTok video and photo links, TikTok short links (<code>vm.tiktok.com</code>), any YouTube link including Shorts and <code>youtu.be</code>, and Instagram <code>/p/</code>, <code>/reel/</code> and <code>/tv/</code> links. Instagram <code>/share/</code> links hide the post code; open them first and copy the address they land on.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>What does Copy for report give me?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>A short block of text with the platform, the link, the upload time in Bangladesh time and UTC, and the view counts together with when they were checked, ready to paste into a fact-check report.</p></div>
+          </details>
+        </section>
+        <section class="faq-group" id="saved" aria-labelledby="saved-h">
+          <h2 id="saved-h">Watchlist and history</h2>
+          <details class="faq-item">
+            <summary><span>How does the watchlist work?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>Type a keyword and click <strong>Save to watchlist</strong>. Later, click <strong>Daily links</strong> next to it to get yesterday&rsquo;s or the past 24 hours&rsquo; links for every platform in one place, which is handy for a morning check. Click the keyword itself to load it into the search box.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>Can I move my watchlist to another computer?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>Yes. Use <strong>Export JSON</strong> to save a file, then <strong>Import JSON</strong> on the other browser.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>What does the history keep?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>Each link you open, with its time, keyword, platform and filter. You can re-open any entry, click a keyword to search it again, or use <strong>Export CSV</strong> to keep a log for your research notes. <strong>Clear history</strong> deletes it from this browser.</p></div>
+          </details>
+        </section>
+        <section class="faq-group" id="privacy" aria-labelledby="privacy-h">
+          <h2 id="privacy-h">Privacy</h2>
+          <details class="faq-item">
+            <summary><span>Does PostTrace track me?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>No. There are no analytics, no cookies and no accounts. Search links are built in your browser, and your keywords go nowhere until you choose to open a link. On the Date &amp; views page, a TikTok link you check is sent to tikwm.com to read its views, and a YouTube video ID is sent to YouTube&rsquo;s API. Nothing else leaves your browser.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span>Can the platforms see that I came from PostTrace?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>No. Every link is opened without a referrer, so Facebook, X and the others see only a normal search from your own browser.</p></div>
+          </details>
+        </section>
+          <div class="faq-cta">
+            <p>Still stuck, or found something that doesn&rsquo;t work?</p>
+            <a class="btn" href="https://www.facebook.com/sayeem.rs/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Message Sayeem on Facebook</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <div class="foot-brand">
+        <span class="brand-name">PostTrace</span>
+        <p>A free toolkit for fact-checkers and researchers. Searches are built in your browser, and nothing about you is tracked.</p>
+      </div>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="index.html">Search</a>
+        <a href="tools.html">Date &amp; views</a>
+        <a href="faq.html">FAQ</a>
+        <a href="credits.html">Credits</a>
+      </nav>
+      <p class="foot-credit">Designed and built by <a href="https://www.facebook.com/sayeem.rs/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Sayeem Hasan</a>, Research Analyst at Rumor Scanner.</p>
+    </footer>
+  </div>
+  <script>
+    /* Open a question linked from elsewhere, and keep the section list in sync while scrolling. */
+    (function () {
+      var links = document.querySelectorAll('.faq-toc a');
+      var groups = Array.prototype.map.call(links, function (a) { return document.querySelector(a.getAttribute('href')); });
+      function sync() {
+        var y = window.scrollY + 140, idx = 0;
+        groups.forEach(function (g, i) { if (g && g.offsetTop <= y) idx = i; });
+        links.forEach(function (a, i) { a.toggleAttribute('aria-current', i === idx); });
+      }
+      window.addEventListener('scroll', sync, { passive: true });
+      sync();
+    })();
+  </script>
+</body>
+</html>

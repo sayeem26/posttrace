@@ -1,0 +1,596 @@
+/* PostTrace — Date & views. Runs entirely in the browser, no proxy.
+   - TikTok and Instagram upload times: decoded from the link itself.
+   - TikTok views: tikwm.com public API (readable from any site).
+   - YouTube upload time + views: YouTube Data API v3 with a browser API key.
+     Without a key, title comes from YouTube oEmbed and an approximate view
+     count from returnyoutubedislikeapi.com. */
+(function () {
+  'use strict';
+
+  var TZ = 'Asia/Dhaka';
+  var IG_EPOCH = 1314220021721n;
+  var IG_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  var STORE_KEY = 'posttrace.checks.v1';
+  var YT_KEY = 'posttrace.youtubeApiKey';
+  var ICONS = {"tiktok": "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z", "youtube": "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z", "instagram": "M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"};
+  var PLATFORM = {
+    tiktok: { name: 'TikTok', bg: '#000000' },
+    youtube: { name: 'YouTube', bg: '#FF0000' },
+    instagram: { name: 'Instagram', bg: 'radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%)' }
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function logo(p) {
+    return '<span class="plogo" style="--pcolor:' + PLATFORM[p].bg + '" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="' + ICONS[p] + '"/></svg></span>';
+  }
+
+  /* ---------------- Time formatting (Bangladesh) ---------------- */
+  var fmtDate = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  var fmtTime = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
+  var fmtShort = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric' });
+  var fmtShortTime = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true });
+
+  function bdOffset(ms) {
+    try {
+      var part = new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'shortOffset' })
+        .formatToParts(new Date(ms)).find(function (p) { return p.type === 'timeZoneName'; });
+      return part ? part.value.replace('GMT', 'UTC') : 'UTC+6';
+    } catch (e) {
+      return 'UTC+6';
+    }
+  }
+  function utcString(ms, withTime) {
+    var iso = new Date(ms).toISOString();
+    return withTime ? iso.slice(0, 10) + ' ' + iso.slice(11, 19) + ' UTC' : iso.slice(0, 10);
+  }
+  function ago(ms) {
+    var diff = Date.now() - ms;
+    if (diff < 0) return 'in the future';
+    var s = Math.floor(diff / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
+    if (s < 60) return 'just now';
+    if (m < 60) return m + (m === 1 ? ' minute' : ' minutes') + ' ago';
+    if (h < 24) return h + (h === 1 ? ' hour' : ' hours') + ' ago';
+    if (d < 31) return d + (d === 1 ? ' day' : ' days') + ' ago';
+    var mo = Math.floor(d / 30.44), y = Math.floor(mo / 12), rm = mo % 12;
+    if (y < 1) return mo + (mo === 1 ? ' month' : ' months') + ' ago';
+    return y + (y === 1 ? ' year' : ' years') + (rm ? ', ' + rm + (rm === 1 ? ' month' : ' months') : '') + ' ago';
+  }
+  function compact(n) {
+    if (n == null) return '';
+    if (n < 1000) return String(n);
+    var units = [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
+    for (var i = 0; i < units.length; i++) {
+      if (n >= units[i][0]) {
+        var v = n / units[i][0];
+        return (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10) + units[i][1];
+      }
+    }
+    return String(n);
+  }
+  function full(n) { return n == null ? '' : Number(n).toLocaleString('en-US'); }
+
+  /* ---------------- Link parsing ---------------- */
+  function detect(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return { error: 'Paste a TikTok, YouTube or Instagram link first.' };
+    if (!/^https?:\/\//i.test(s) && /^(www\.|m\.|vm\.|vt\.)?(tiktok|youtube|youtu|instagram|instagr)\./i.test(s)) s = 'https://' + s;
+
+    if (/^\d{17,21}$/.test(s)) return { platform: 'tiktok', id: s, url: '' };
+    if (/^[A-Za-z0-9_-]{11}$/.test(s) && /[A-Z]/.test(s) && /[a-z]/.test(s) && !/^\d+$/.test(s)) {
+      return { error: 'That looks like a bare ID. Paste the full link so PostTrace knows which platform it is from.' };
+    }
+
+    var u;
+    try { u = new URL(s); } catch (e) { return { error: 'That doesn’t look like a link. Copy the full address of the post and paste it here.' }; }
+    var host = u.hostname.toLowerCase().replace(/^www\./, '');
+
+    if (/(^|\.)tiktok\.com$/.test(host)) {
+      var tm = u.pathname.match(/\/(?:video|photo|v)\/(\d{15,21})/) || u.search.match(/[?&](?:item_id|share_item_id)=(\d{15,21})/);
+      if (tm) return { platform: 'tiktok', id: tm[1], url: u.origin + u.pathname };
+      if (host === 'vm.tiktok.com' || host === 'vt.tiktok.com' || /^\/t\//.test(u.pathname)) {
+        return { platform: 'tiktok', id: '', url: u.toString(), shortLink: true };
+      }
+      return { error: 'This TikTok link has no video in it. Open the video itself and copy its link.' };
+    }
+
+    if (host === 'youtu.be' || /(^|\.)youtube\.com$/.test(host) || host === 'youtube-nocookie.com') {
+      var yid = '';
+      if (host === 'youtu.be') yid = u.pathname.split('/')[1] || '';
+      else yid = u.searchParams.get('v') || ((u.pathname.match(/\/(?:shorts|live|embed|v|e)\/([A-Za-z0-9_-]{11})/) || [])[1] || '');
+      yid = yid.slice(0, 11);
+      if (/^[A-Za-z0-9_-]{11}$/.test(yid)) return { platform: 'youtube', id: yid, url: 'https://www.youtube.com/watch?v=' + yid };
+      return { error: 'This YouTube link has no video in it. Open the video and copy its link.' };
+    }
+
+    if (/(^|\.)instagram\.com$/.test(host) || host === 'instagr.am') {
+      if (/^\/share\//.test(u.pathname)) {
+        return { error: 'Instagram “share” links hide the post code. Open the link in your browser, then copy the address it lands on (it contains /p/ or /reel/).' };
+      }
+      var im = u.pathname.match(/\/(?:p|reel|reels|tv)\/([A-Za-z0-9_-]{5,})/);
+      if (im) return { platform: 'instagram', id: im[1], url: 'https://www.instagram.com/p/' + im[1] + '/' };
+      return { error: 'This Instagram link isn’t a post. Open the post or reel and copy its link (it contains /p/ or /reel/).' };
+    }
+
+    return { error: 'PostTrace can read TikTok, YouTube and Instagram links here.' };
+  }
+
+  function tiktokTime(id) {
+    try { return Number(BigInt(id) >> 32n) * 1000; } catch (e) { return null; }
+  }
+
+  function instagramTime(code) {
+    var c = code.length > 11 ? code.slice(0, 11) : code;
+    var n = 0n;
+    for (var i = 0; i < c.length; i++) {
+      var v = IG_ALPHABET.indexOf(c[i]);
+      if (v < 0) return null;
+      n = n * 64n + BigInt(v);
+    }
+    return { mediaId: n.toString(), ms: Number((n >> 23n) + IG_EPOCH) };
+  }
+
+  function plausible(ms) {
+    return ms && ms > Date.UTC(2010, 0, 1) && ms < Date.now() + 86400000;
+  }
+
+  /* ---------------- Network (direct from the browser) ---------------- */
+  function youtubeKey() {
+    var saved = '';
+    try { saved = localStorage.getItem(YT_KEY) || ''; } catch (e) {}
+    return (saved || (window.POSTTRACE_CONFIG && window.POSTTRACE_CONFIG.youtubeApiKey) || '').trim();
+  }
+
+  function getJson(url, opts) {
+    opts = opts || {};
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, opts.timeout || 15000) : null;
+    return fetch(url, { signal: ctrl ? ctrl.signal : undefined, referrerPolicy: opts.referrerPolicy || 'no-referrer', credentials: 'omit' })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (body) {
+          return { ok: res.ok, status: res.status, body: body };
+        });
+      }, function (err) {
+        throw { code: err && err.name === 'AbortError' ? 'timeout' : 'network' };
+      })
+      .finally(function () { if (timer) clearTimeout(timer); });
+  }
+
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* TikTok stats from tikwm.com. Retries once, because its free tier
+     allows about one request per second. */
+  function tiktokStats(link, attempt) {
+    attempt = attempt || 0;
+    return getJson('https://www.tikwm.com/api/?url=' + encodeURIComponent(link) + '&hd=0').then(function (r) {
+      var b = r.body || {};
+      if (b.code === 0 && b.data) {
+        var d = b.data;
+        var n = function (v) { return v == null || v === '' || isNaN(+v) ? null : +v; };
+        return {
+          id: String(d.id || ''),
+          author: d.author && d.author.unique_id || '',
+          authorName: d.author && d.author.nickname || '',
+          description: d.title || '',
+          createTime: n(d.create_time),
+          stats: { views: n(d.play_count), likes: n(d.digg_count), comments: n(d.comment_count), shares: n(d.share_count), saves: n(d.collect_count) }
+        };
+      }
+      var msg = String(b.msg || '');
+      if (attempt < 1 && (/limit|frequen|busy|wait/i.test(msg) || r.status === 429 || r.status >= 500)) {
+        return wait(1300).then(function () { return tiktokStats(link, attempt + 1); });
+      }
+      if (/pars|not.*found|exist|private|deleted|unavailable/i.test(msg)) {
+        throw { message: 'TikTok has no public data for this video. It may be private, removed, or the link may be incomplete.' };
+      }
+      throw { message: 'The TikTok views service didn’t answer this time' + (msg ? ' (' + msg + ')' : '') + '. Try again in a moment.' };
+    }, function (e) {
+      if (attempt < 1) return wait(1300).then(function () { return tiktokStats(link, attempt + 1); });
+      throw { message: e && e.code === 'timeout' ? 'The TikTok views service took too long to answer. Try again in a moment.' : 'Couldn’t reach the TikTok views service (tikwm.com). Check your internet connection or try again.' };
+    });
+  }
+
+  function ytApiError(r) {
+    var err = r.body && r.body.error || {};
+    var reason = (err.errors && err.errors[0] && err.errors[0].reason) || (err.details && err.details[0] && err.details[0].reason) || '';
+    var msg = String(err.message || '');
+    if (/keyInvalid|API_KEY_INVALID/i.test(reason + msg)) return 'The YouTube API key isn’t valid. Check it under YouTube API key below.';
+    if (/quota/i.test(reason + msg)) return 'The YouTube API key has used today’s free quota. It resets at midnight Pacific time (around 2 PM in Bangladesh).';
+    if (/referer|referrer|blocked|ipRefererBlocked|API_KEY_HTTP_REFERRER_BLOCKED/i.test(reason + msg)) return 'The YouTube API key isn’t allowed on this site address. Add this address to the key’s website restrictions in Google Cloud.';
+    if (/accessNotConfigured|SERVICE_DISABLED|has not been used|disabled/i.test(reason + msg)) return 'YouTube Data API v3 isn’t turned on for this key’s Google Cloud project.';
+    return 'YouTube didn’t answer (' + (msg || 'status ' + r.status) + ').';
+  }
+
+  function youtubeData(id) {
+    var key = youtubeKey();
+    if (key) {
+      return getJson('https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,liveStreamingDetails&id=' + encodeURIComponent(id) + '&key=' + encodeURIComponent(key),
+        { referrerPolicy: 'strict-origin-when-cross-origin' }).then(function (r) {
+        if (!r.ok) throw { message: ytApiError(r), keyProblem: true };
+        var v = r.body.items && r.body.items[0];
+        if (!v) throw { message: 'This YouTube video is private, removed, or the link is wrong.' };
+        var st = v.statistics || {};
+        var n = function (x) { return x == null ? null : +x; };
+        return {
+          title: v.snippet.title, channel: v.snippet.channelTitle,
+          publishedAt: v.snippet.publishedAt, precision: 'second',
+          liveStartedAt: v.liveStreamingDetails && v.liveStreamingDetails.actualStartTime || null,
+          stats: { views: n(st.viewCount), likes: n(st.likeCount), comments: n(st.commentCount) },
+          source: 'YouTube Data API'
+        };
+      }, function () {
+        throw { message: 'Couldn’t reach YouTube. Check your internet connection and try again.' };
+      });
+    }
+    // No key: title from oEmbed, approximate views from Return YouTube Dislike.
+    return Promise.all([
+      getJson('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)).catch(function () { return null; }),
+      getJson('https://returnyoutubedislikeapi.com/votes?videoId=' + encodeURIComponent(id)).catch(function () { return null; })
+    ]).then(function (res) {
+      var o = res[0] && res[0].ok ? res[0].body : null;
+      var ryd = res[1] && res[1].ok ? res[1].body : null;
+      if (!o && !ryd) throw { message: 'This YouTube video couldn’t be found. It may be private or removed.' };
+      return {
+        title: o && o.title || '', channel: o && o.author_name || '',
+        publishedAt: null, precision: 'second',
+        stats: { views: ryd && ryd.viewCount != null ? +ryd.viewCount : null, likes: null, comments: null },
+        viewsApprox: true,
+        source: ''
+      };
+    });
+  }
+
+  /* ---------------- Storage ---------------- */
+  function loadChecks() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function saveCheck(entry) {
+    var list = loadChecks().filter(function (x) { return !(x.platform === entry.platform && x.id === entry.id); });
+    list.unshift(entry);
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) {}
+  }
+
+  /* ---------------- Rendering ---------------- */
+  var current = null;
+  var token = 0;
+
+  function timeBlock(ms, precision, note) {
+    if (!ms) {
+      return '<div class="when when--empty"><p class="when-date">' + esc(note || 'Upload time not available') + '</p></div>';
+    }
+    var dateOnly = precision === 'day';
+    return '<div class="when">' +
+      '<p class="when-date">' + esc(fmtDate.format(new Date(ms))) + '</p>' +
+      (dateOnly ? '<p class="when-time when-time--muted">Time of day not published</p>'
+                : '<p class="when-time">' + esc(fmtTime.format(new Date(ms))) + '</p>') +
+      '<p class="when-zone">Bangladesh time (' + esc(bdOffset(ms)) + ') <span aria-hidden="true">/</span> ' + esc(ago(ms)) + '</p>' +
+    '</div>';
+  }
+
+  function statBlock(label, value, loading, hint) {
+    var body;
+    if (loading) body = '<span class="stat-skel" aria-hidden="true"></span><span class="sr-only">Loading</span>';
+    else if (value == null) body = '<span class="stat-na">' + esc(hint || 'Not available') + '</span>';
+    else body = '<span class="stat-num">' + esc(compact(value)) + '</span>' + (value >= 1000 ? '<span class="stat-full">' + esc(full(value)) + '</span>' : '');
+    return '<div class="stat"><dt>' + esc(label) + '</dt><dd>' + body + '</dd></div>';
+  }
+
+  function render(state) {
+    current = state;
+    var box = $('ins-result');
+    var p = state.platform;
+    var title = state.title || (state.author ? '@' + state.author : PLATFORM[p].name + ' ' + (p === 'instagram' ? 'post' : 'video'));
+    var sub = [];
+    if (state.channel) sub.push(state.channel);
+    if (state.authorName && state.author) sub.push(state.authorName);
+    if (state.description) sub.push(state.description);
+
+    var stats = '';
+    if (p === 'tiktok') {
+      var hint = state.liveState === 'error' ? 'Couldn’t load' : 'Not available';
+      var loading = state.liveState === 'loading';
+      stats = statBlock('Views', state.stats && state.stats.views, loading, hint) +
+        statBlock('Likes', state.stats && state.stats.likes, loading, hint) +
+        statBlock('Comments', state.stats && state.stats.comments, loading, hint) +
+        statBlock('Shares', state.stats && state.stats.shares, loading, hint) +
+        statBlock('Saves', state.stats && state.stats.saves, loading, hint);
+    } else if (p === 'youtube') {
+      var yl = state.liveState === 'loading';
+      var yh = state.liveState === 'error' ? 'Couldn’t load' : 'Not available';
+      stats = statBlock(state.viewsApprox ? 'Views (approximate)' : 'Views', state.stats && state.stats.views, yl, yh) +
+        (state.stats && state.stats.likes != null ? statBlock('Likes', state.stats.likes) : '') +
+        (state.stats && state.stats.comments != null ? statBlock('Comments', state.stats.comments) : '');
+    }
+
+    var whenHtml;
+    if (state.liveState === 'loading' && !state.ms) {
+      whenHtml = '<div class="when"><span class="when-skel" aria-hidden="true"></span><span class="when-skel when-skel--sm" aria-hidden="true"></span><span class="sr-only">Loading upload time</span></div>';
+    } else if (!state.ms && p === 'youtube' && state.noKey && state.liveState === 'done') {
+      whenHtml = '<div class="when when--empty"><p class="when-date">Add a YouTube API key to see the upload time</p><p class="when-zone">' +
+        'YouTube doesn’t put the upload time in its links, so PostTrace asks YouTube’s official API. A free key takes about two minutes to create. <a href="#yt-key">Add a key</a></p></div>';
+    } else {
+      whenHtml = timeBlock(state.ms, state.precision, state.liveState === 'error' ? 'Upload time not available' : null);
+    }
+
+    var rows = [];
+    if (state.ms) {
+      rows.push(['UTC', state.precision === 'day' ? utcString(state.ms, false) : utcString(state.ms, true)]);
+      if (state.precision !== 'day') rows.push(['Unix time', String(Math.floor(state.ms / 1000))]);
+    }
+    rows.push([p === 'instagram' ? 'Post code' : 'Video ID', state.id || '—']);
+    if (state.mediaId) rows.push(['Media ID', state.mediaId]);
+    rows.push(['Time source', state.source || '—']);
+    if (state.liveStartedMs) rows.push(['Live stream started', fmtShort.format(new Date(state.liveStartedMs)) + ', ' + fmtShortTime.format(new Date(state.liveStartedMs)) + ' Bangladesh time']);
+    if (state.statsSource && state.stats && state.stats.views != null) rows.push(['Counts from', state.statsSource]);
+    if (state.fetchedAt) rows.push(['Counts checked', fmtShort.format(new Date(state.fetchedAt)) + ', ' + fmtShortTime.format(new Date(state.fetchedAt)) + ' Bangladesh time']);
+
+    var note = '';
+    if (p === 'instagram') note = 'Read from the post’s code. This is when Instagram created the post, which can be a few seconds before it went public.';
+    else if (p === 'tiktok' && state.source === 'Read from the video ID') note = 'Read from the video ID, which TikTok creates at the moment of upload.';
+    if (state.liveError) note = (note ? note + ' ' : '') + state.liveError;
+
+    box.innerHTML =
+      '<article class="ins-card">' +
+        '<header class="ins-head">' + logo(p) +
+          '<div class="ins-title"><h2>' + esc(title) + '</h2>' +
+            (sub.length ? '<p>' + esc(sub.join(' — ').slice(0, 160)) + '</p>' : '<p>' + esc(PLATFORM[p].name) + '</p>') +
+          '</div>' +
+          (state.url ? '<a class="btn btn-sm" href="' + esc(state.url) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open post</a>' : '') +
+        '</header>' +
+        '<div class="ins-main">' +
+          '<section class="ins-when" aria-label="Upload time">' + whenHtml + '</section>' +
+          (stats ? '<dl class="ins-stats">' + stats + '</dl>' : '') +
+        '</div>' +
+        '<dl class="ins-meta">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' +
+        (note ? '<p class="ins-note">' + esc(note) + '</p>' : '') +
+        '<footer class="ins-actions">' +
+          '<button type="button" class="btn btn-primary btn-md" id="ins-copy"' + (state.ms || (state.stats && state.stats.views != null) ? '' : ' disabled') + '>Copy for report</button>' +
+          '<span class="ins-feedback" id="ins-feedback" aria-live="polite"></span>' +
+        '</footer>' +
+      '</article>';
+    box.hidden = false;
+    $('ins-copy').addEventListener('click', copyReport);
+  }
+
+  function reportText(s) {
+    var lines = [];
+    var who = s.title || (s.author ? '@' + s.author : '');
+    lines.push(PLATFORM[s.platform].name + (s.platform === 'instagram' ? ' post' : ' video') + (who ? ': ' + who : ''));
+    if (s.url) lines.push(s.url);
+    if (s.ms) {
+      var d = new Date(s.ms);
+      lines.push('Posted: ' + fmtDate.format(d) + (s.precision === 'day' ? '' : ', ' + fmtTime.format(d)) + ' Bangladesh time (' + bdOffset(s.ms) + ')' +
+        ' / ' + (s.precision === 'day' ? utcString(s.ms, false) : utcString(s.ms, true)));
+    }
+    if (s.stats) {
+      var parts = [];
+      [['views', 'Views'], ['likes', 'Likes'], ['comments', 'Comments'], ['shares', 'Shares'], ['saves', 'Saves']].forEach(function (k) {
+        if (s.stats[k[0]] != null) parts.push(k[1] + (k[0] === 'views' && s.viewsApprox ? ' (approx.)' : '') + ' ' + full(s.stats[k[0]]));
+      });
+      if (parts.length) {
+        var at = s.fetchedAt ? new Date(s.fetchedAt) : new Date();
+        lines.push(parts.join(', ') + ' (checked ' + fmtShort.format(at) + ', ' + fmtShortTime.format(at) + ' Bangladesh time)');
+      }
+    }
+    return lines.join('\n');
+  }
+
+  function copyReport() {
+    if (!current) return;
+    var text = reportText(current);
+    var done = function () {
+      var fb = $('ins-feedback');
+      if (fb) { fb.textContent = 'Copied to clipboard'; setTimeout(function () { if (fb) fb.textContent = ''; }, 1800); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  }
+
+  function showError(msg) {
+    var fb = $('ins-error');
+    fb.textContent = msg;
+    fb.hidden = !msg;
+  }
+
+  /* ---------------- Run a check ---------------- */
+  function check(raw) {
+    showError('');
+    var d = detect(raw);
+    if (d.error) { showError(d.error); $('ins-result').hidden = true; return; }
+    var my = ++token;
+    var state = { platform: d.platform, id: d.id, url: d.url, shortLink: d.shortLink, stats: null };
+
+    if (d.platform === 'instagram') {
+      var ig = instagramTime(d.id);
+      if (!ig || !plausible(ig.ms)) { showError('PostTrace couldn’t read a date from this Instagram link. Check that the post code was copied in full.'); $('ins-result').hidden = true; return; }
+      state.ms = ig.ms; state.mediaId = ig.mediaId; state.precision = 'second';
+      state.source = 'Read from the post code';
+      render(state); remember(state);
+      return;
+    }
+
+    if (d.platform === 'tiktok') {
+      if (d.id) {
+        var t = tiktokTime(d.id);
+        if (plausible(t)) { state.ms = t; state.precision = 'second'; state.source = 'Read from the video ID'; }
+      }
+      state.liveState = 'loading';
+      render(state);
+      if (state.ms) remember(state);
+      tiktokStats(d.id && !d.shortLink ? (d.url || 'https://www.tiktok.com/@i/video/' + d.id) : d.url).then(function (res) {
+        if (my !== token) return;
+        if (res.id && !state.id) state.id = res.id;
+        if (!state.url && state.id) state.url = 'https://www.tiktok.com/@' + (res.author || 'i') + '/video/' + state.id;
+        if (state.shortLink && state.id) state.url = 'https://www.tiktok.com/@' + (res.author || 'i') + '/video/' + state.id;
+        state.author = res.author; state.authorName = res.authorName; state.description = res.description;
+        if (!state.ms && state.id) {
+          var t2 = tiktokTime(state.id);
+          if (plausible(t2)) { state.ms = t2; state.precision = 'second'; state.source = 'Read from the video ID'; }
+        }
+        if (!state.ms && res.createTime) { state.ms = res.createTime * 1000; state.precision = 'second'; state.source = 'From TikTok'; }
+        state.stats = res.stats; state.fetchedAt = new Date().toISOString();
+        state.statsSource = 'tikwm.com';
+        state.liveState = 'done';
+        render(state); remember(state);
+      }, function (err) {
+        if (my !== token) return;
+        state.liveState = 'error';
+        state.liveError = (err && err.message) || 'Views couldn’t be loaded right now.';
+        render(state);
+      });
+      return;
+    }
+
+    if (d.platform === 'youtube') {
+      state.liveState = 'loading';
+      state.noKey = !youtubeKey();
+      render(state);
+      youtubeData(d.id).then(function (res) {
+        if (my !== token) return;
+        state.title = res.title; state.channel = res.channel;
+        if (res.publishedAt) {
+          var ms = Date.parse(res.publishedAt);
+          if (!isNaN(ms)) { state.ms = ms; state.precision = res.precision; state.source = res.source; }
+        }
+        if (res.liveStartedAt) { var l = Date.parse(res.liveStartedAt); if (!isNaN(l)) state.liveStartedMs = l; }
+        state.stats = res.stats; state.viewsApprox = res.viewsApprox;
+        state.statsSource = res.viewsApprox ? 'Return YouTube Dislike (approximate)' : 'YouTube Data API';
+        state.fetchedAt = new Date().toISOString();
+        state.liveState = 'done';
+        render(state); remember(state);
+      }, function (err) {
+        if (my !== token) return;
+        state.liveState = 'error';
+        state.liveError = (err && err.message) || 'YouTube data couldn’t be loaded right now.';
+        render(state);
+      });
+    }
+  }
+
+  function remember(s) {
+    saveCheck({
+      platform: s.platform, id: s.id, url: s.url, title: s.title || (s.author ? '@' + s.author : ''),
+      ms: s.ms || null, precision: s.precision || 'second',
+      views: s.stats && s.stats.views != null ? s.stats.views : null,
+      checkedAt: Date.now()
+    });
+    renderRecent();
+  }
+
+  function renderRecent() {
+    var list = loadChecks();
+    var wrap = $('ins-recent');
+    var body = $('ins-recent-list');
+    wrap.hidden = !list.length;
+    body.innerHTML = list.map(function (x, i) {
+      var when = x.ms ? fmtShort.format(new Date(x.ms)) + (x.precision === 'day' ? '' : ', ' + fmtShortTime.format(new Date(x.ms))) : '—';
+      var label = x.title || (PLATFORM[x.platform].name + ' ' + x.id);
+      return '<li><button type="button" class="recent-row" data-i="' + i + '">' +
+        logo(x.platform) +
+        '<span class="recent-label"><span class="recent-title">' + esc(label) + '</span><span class="recent-id">' + esc(x.id) + '</span></span>' +
+        '<span class="recent-when">' + esc(when) + '</span>' +
+        '<span class="recent-views">' + (x.views != null ? esc(compact(x.views)) + ' views' : '') + '</span>' +
+      '</button></li>';
+    }).join('');
+  }
+
+  /* ---------------- YouTube API key ---------------- */
+  function renderKey() {
+    var key = youtubeKey();
+    var cfgKey = (window.POSTTRACE_CONFIG && window.POSTTRACE_CONFIG.youtubeApiKey) || '';
+    var saved = '';
+    try { saved = localStorage.getItem(YT_KEY) || ''; } catch (e) {}
+    var input = $('yt-key-input');
+    if (document.activeElement !== input) input.value = saved;
+    input.placeholder = cfgKey && !saved ? 'Using this site’s shared key' : 'Paste your API key (starts with AIza)';
+    var on = Boolean(key);
+    var cap = document.querySelector('[data-yt]');
+    if (cap) {
+      cap.classList.toggle('is-on', on);
+      cap.querySelector('.cap-state').textContent = on ? 'YouTube API' : 'Needs a free API key';
+    }
+    var pill = $('yt-key-pill');
+    pill.textContent = on ? (saved ? 'Saved in this browser' : 'Shared key active') : 'No key yet';
+    pill.className = 'live-pill' + (on ? ' is-on' : '');
+  }
+
+  function testKey() {
+    var st = $('yt-key-status');
+    if (!youtubeKey()) { st.textContent = 'Add a key first.'; st.className = 'live-status is-err'; return; }
+    st.textContent = 'Checking…'; st.className = 'live-status';
+    getJson('https://www.googleapis.com/youtube/v3/videos?part=id&id=dQw4w9WgXcQ&key=' + encodeURIComponent(youtubeKey()),
+      { referrerPolicy: 'strict-origin-when-cross-origin' }).then(function (r) {
+      if (r.ok) { st.textContent = 'The key works. YouTube upload times and views are live.'; st.className = 'live-status is-on'; }
+      else { st.textContent = ytApiError(r); st.className = 'live-status is-err'; }
+    }, function () {
+      st.textContent = 'Couldn’t reach YouTube. Check your internet connection.'; st.className = 'live-status is-err';
+    });
+  }
+
+  function init() {
+    var form = $('ins-form');
+    var input = $('ins-q');
+    form.addEventListener('submit', function (e) { e.preventDefault(); check(input.value); });
+    input.addEventListener('paste', function () {
+      setTimeout(function () { if (!detect(input.value).error) check(input.value); }, 0);
+    });
+    $('ins-clear').addEventListener('click', function () {
+      input.value = ''; input.focus(); showError(''); $('ins-result').hidden = true;
+    });
+
+    $('ins-recent-list').addEventListener('click', function (e) {
+      var b = e.target.closest('.recent-row');
+      if (!b) return;
+      var x = loadChecks()[+b.dataset.i];
+      if (!x) return;
+      input.value = x.url || x.id;
+      check(input.value);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    $('ins-recent-clear').addEventListener('click', function () {
+      try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+      renderRecent();
+    });
+
+    $('yt-key-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = $('yt-key-input').value.trim();
+      var st = $('yt-key-status');
+      if (v && !/^[A-Za-z0-9_-]{30,60}$/.test(v)) {
+        st.textContent = 'That doesn’t look like a Google API key. Keys are about 39 characters and start with AIza.';
+        st.className = 'live-status is-err';
+        return;
+      }
+      try { if (v) localStorage.setItem(YT_KEY, v); else localStorage.removeItem(YT_KEY); } catch (err) {}
+      renderKey();
+      if (v) testKey(); else { st.textContent = 'Key removed from this browser.'; st.className = 'live-status'; }
+    });
+    $('yt-key-test').addEventListener('click', testKey);
+
+    renderKey();
+    renderRecent();
+
+    var m = location.hash.match(/[#&]u=([^&]+)/);
+    if (m) {
+      try { input.value = decodeURIComponent(m[1]); } catch (e) { input.value = m[1]; }
+      check(input.value);
+    }
+  }
+
+
+  window.PostTraceInspect = { detect: detect, tiktokTime: tiktokTime, instagramTime: instagramTime, reportText: reportText };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
