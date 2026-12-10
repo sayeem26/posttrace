@@ -7,5 +7,5 @@
    in this file is visible to visitors. Leave empty to let each person add
    their own key on the Date & views page. */
 window.POSTTRACE_CONFIG = {
-  youtubeApiKey: ''
+  youtubeApiKey: 'AIzaSyB0_rW5U5TROOvz2g4qTXot4kLMXDR7S6w'
 };
