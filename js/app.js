@@ -1,4 +1,4 @@
-/* PostTrace — UI controller, deep filter drawers, First-Post binary search, and local persistence. */
+/* PostTrace: UI controller, deep filter drawers, First-Post binary search, and local persistence. */
 (function () {
   'use strict';
 
@@ -149,7 +149,7 @@
       currentPreview = Object.assign({ label: label, url: url }, meta || {});
       if (!url) {
         previewLabel.textContent = 'URL preview';
-        previewUrl.textContent = 'Enter a keyword to inspect target URLs before opening.';
+        previewUrl.textContent = 'Type a keyword to see the link before you open it.';
         previewCopy.disabled = true;
         previewOpen.setAttribute('href', '#');
         previewOpen.setAttribute('aria-disabled', 'true');
@@ -285,7 +285,7 @@
       var whenMode = 'any';
 
       container.innerHTML =
-        '<p class="ptab-lede">Build Facebook Graph search filters locally (posts, people, photos, videos, pages, places, events, and groups).</p>' +
+        '<p class="ptab-lede">Extra filters for Facebook search: what to look for, dates, places and who posted.</p>' +
         '<div class="drow">' +
           '<p class="dlab">Search for</p>' +
           '<div class="dbody"><div class="seg-group" id="fb-kind" role="radiogroup" aria-label="Facebook search type">' +
@@ -518,7 +518,7 @@
           });
           syncVisibility();
           var url = update();
-          if (url) setPreview('Facebook · Custom (' + kind + ')', url, { platformId: 'facebook', platformName: 'Facebook', preset: 'custom:' + kind });
+          if (url) setPreview('Facebook: Custom (' + kind + ')', url, { platformId: 'facebook', platformName: 'Facebook', preset: 'custom:' + kind });
         });
       });
 
@@ -532,7 +532,7 @@
           });
           syncVisibility();
           var url = update();
-          if (url) setPreview('Facebook · Custom (' + kind + ')', url, { platformId: 'facebook', platformName: 'Facebook', preset: 'custom:' + kind });
+          if (url) setPreview('Facebook: Custom (' + kind + ')', url, { platformId: 'facebook', platformName: 'Facebook', preset: 'custom:' + kind });
         });
       });
 
@@ -540,11 +540,11 @@
         if (el === idInput) return;
         el.addEventListener('input', function () {
           var url = update();
-          if (url) setPreview('Facebook · Custom (' + kind + ')', url, { platformId: 'facebook', platformName: 'Facebook', preset: 'custom:' + kind });
+          if (url) setPreview('Facebook: Custom (' + kind + ')', url, { platformId: 'facebook', platformName: 'Facebook', preset: 'custom:' + kind });
         });
         el.addEventListener('change', function () {
           var url = update();
-          if (url) setPreview('Facebook · Custom (' + kind + ')', url, { platformId: 'facebook', platformName: 'Facebook', preset: 'custom:' + kind });
+          if (url) setPreview('Facebook: Custom (' + kind + ')', url, { platformId: 'facebook', platformName: 'Facebook', preset: 'custom:' + kind });
         });
       });
 
@@ -601,7 +601,7 @@
             btn.addEventListener('click', function () {
               container.querySelector(btn.dataset.target).value = res.id;
               var url = update();
-              if (url) setPreview('Facebook · Custom (' + kind + ')', url);
+              if (url) setPreview('Facebook: Custom (' + kind + ')', url);
             });
           });
           return;
@@ -640,8 +640,8 @@
       container.innerHTML =
         '<p class="ptab-lede">' +
           (isX
-            ? 'X native search operators filled in automatically (plus +1 day adjustment on until: so your end date is inclusive).'
-            : 'Bluesky native search operators (uses mentions:, plus +1 day adjustment on until:; Bluesky does not support likes, media, or reply-hide operators).') +
+            ? 'Extra filters for X search. PostTrace adds one day to the until: date so your end date is included.'
+            : 'Extra filters for Bluesky search. PostTrace adds one day to the until: date so your end date is included. Bluesky has no filters for likes, media or replies.') +
         '</p>' +
         '<div class="drow">' +
           '<p class="dlab">When</p>' +
@@ -777,18 +777,18 @@
           });
           syncDates();
           var url = update();
-          if (url) setPreview(pObj.name + ' · Custom', url, { platformId: plat, platformName: pObj.name, preset: 'custom' });
+          if (url) setPreview(pObj.name + ': Custom', url, { platformId: plat, platformName: pObj.name, preset: 'custom' });
         });
       });
 
       container.querySelectorAll('input, select').forEach(function (el) {
         el.addEventListener('input', function () {
           var url = update();
-          if (url) setPreview(pObj.name + ' · Custom', url, { platformId: plat, platformName: pObj.name, preset: 'custom' });
+          if (url) setPreview(pObj.name + ': Custom', url, { platformId: plat, platformName: pObj.name, preset: 'custom' });
         });
         el.addEventListener('change', function () {
           var url = update();
-          if (url) setPreview(pObj.name + ' · Custom', url, { platformId: plat, platformName: pObj.name, preset: 'custom' });
+          if (url) setPreview(pObj.name + ': Custom', url, { platformId: plat, platformName: pObj.name, preset: 'custom' });
         });
       });
 
@@ -823,7 +823,7 @@
       if (defaultLo < earliest) defaultLo = earliest;
 
       container.innerHTML =
-        '<p class="ptab-lede">Binary-search when a keyword or claim first appeared on ' + esc(pObj.name) + '. Each step opens the platform scoped strictly between <strong>Not before</strong> and the midpoint date so older unrelated posts outside your window are excluded.</p>' +
+        '<p class="ptab-lede">Find the earliest day a keyword or claim appeared on ' + esc(pObj.name) + '. Each step searches only between <strong>Not before</strong> and the middle of your date range.</p>' +
         '<div class="drow">' +
           '<p class="dlab">Window</p>' +
           '<div class="dbody"><div class="fields">' +
@@ -923,7 +923,7 @@
             });
           }
           box.querySelector('[data-reset]').addEventListener('click', reset);
-          setPreview(pObj.name + ' · First-Post (' + lo + ')', finalUrl, { platformId: plat, platformName: pObj.name, preset: 'first-post:' + lo });
+          setPreview(pObj.name + ': First post (' + lo + ')', finalUrl, { platformId: plat, platformName: pObj.name, preset: 'first-post:' + lo });
           return;
         }
 
@@ -933,10 +933,10 @@
 
         box.innerHTML =
           '<p class="ff-headline">Window: <b>' + esc(prettyDate(lo)) + '</b> to <b>' + esc(prettyDate(hi)) + '</b></p>' +
-          '<p class="ff-sub">' + n + ' days left &middot; about ' + estSteps + ' step' + (estSteps === 1 ? '' : 's') + ' remaining</p>' +
+          '<p class="ff-sub">' + n + ' days left, about ' + estSteps + ' step' + (estSteps === 1 ? '' : 's') + ' to go</p>' +
           clampHtml + barHtml +
           '<div class="ff-controls">' +
-            '<a class="btn btn-primary" id="' + plat + '-ff-step" style="height:36px" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="' + esc(stepUrl) + '">1. Check ' + esc(prettyDate(lo)) + ' – ' + esc(prettyDate(mid)) + '</a>' +
+            '<a class="btn btn-primary" id="' + plat + '-ff-step" style="height:36px" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="' + esc(stepUrl) + '">1. Check ' + esc(prettyDate(lo)) + ' to ' + esc(prettyDate(mid)) + '</a>' +
             '<span class="dnote">2. Result:</span>' +
             '<button type="button" class="btn btn-sm" data-yes>Posts found</button>' +
             '<button type="button" class="btn btn-sm" data-no>Nothing</button>' +
@@ -949,13 +949,13 @@
         });
         box.querySelector('[data-yes]').addEventListener('click', function () {
           stack.push({ lo: lo, hi: hi });
-          log.push(prettyDate(lo) + ' – ' + prettyDate(mid) + ': posts found');
+          log.push(prettyDate(lo) + ' to ' + prettyDate(mid) + ': posts found');
           hi = mid;
           draw();
         });
         box.querySelector('[data-no]').addEventListener('click', function () {
           stack.push({ lo: lo, hi: hi });
-          log.push(prettyDate(lo) + ' – ' + prettyDate(mid) + ': nothing');
+          log.push(prettyDate(lo) + ' to ' + prettyDate(mid) + ': nothing');
           lo = B.addDays(mid, 1);
           draw();
         });
@@ -1010,7 +1010,7 @@
         if (!firstActiveUrl && !a.closest('.pcard').hidden) {
           firstActiveUrl = url;
           firstActiveMeta = {
-            label: a.dataset.pname + ' · ' + a.dataset.flabel,
+            label: a.dataset.pname + ': ' + a.dataset.flabel,
             platformId: a.dataset.p,
             platformName: a.dataset.pname,
             preset: a.dataset.flabel
@@ -1042,7 +1042,7 @@
       var panel = $('watchlist-panel');
       if (!items.length) {
         panel.innerHTML =
-          '<div class="empty-state"><strong>No saved keywords yet.</strong> Type a term in the search bar above and click <em>Save to watchlist</em> to keep daily one-click checks across every platform in your browser.</div>';
+          '<div class="empty-state"><strong>No saved keywords yet.</strong> Type a keyword above and click <em>Save to watchlist</em>.</div>';
         return;
       }
 
@@ -1100,7 +1100,7 @@
       var panel = $('history-panel');
       if (!items.length) {
         panel.innerHTML =
-          '<div class="empty-state"><strong>No search history recorded yet.</strong> When you open a platform link above, it is saved locally here so you can reload keywords or export a CSV log for your notes.</div>';
+          '<div class="empty-state"><strong>No history yet.</strong> Links you open from the platform cards will show up here.</div>';
         return;
       }
 
@@ -1152,7 +1152,7 @@
     grid.addEventListener('mouseover', function (e) {
       var a = e.target.closest('.pbtn');
       if (!a || a.getAttribute('aria-disabled') === 'true') return;
-      setPreview(a.dataset.pname + ' · ' + a.dataset.flabel, a.href, {
+      setPreview(a.dataset.pname + ': ' + a.dataset.flabel, a.href, {
         platformId: a.dataset.p,
         platformName: a.dataset.pname,
         preset: a.dataset.flabel
@@ -1162,7 +1162,7 @@
     grid.addEventListener('focusin', function (e) {
       var a = e.target.closest('.pbtn');
       if (!a || a.getAttribute('aria-disabled') === 'true') return;
-      setPreview(a.dataset.pname + ' · ' + a.dataset.flabel, a.href, {
+      setPreview(a.dataset.pname + ': ' + a.dataset.flabel, a.href, {
         platformId: a.dataset.p,
         platformName: a.dataset.pname,
         preset: a.dataset.flabel
@@ -1208,25 +1208,25 @@
     $('btn-save-watch').addEventListener('click', function () {
       var v = B.normalizeQuery(qInput.value);
       if (!v) {
-        showFeedback('Type a keyword first before saving to watchlist.', 'warn');
+        showFeedback('Type a keyword first, then save it.', 'warn');
         qInput.focus();
         return;
       }
       var res = S.addToWatchlist(v);
       renderWatchlist();
-      showFeedback(res.already ? '"' + v + '" is already in your watchlist.' : 'Saved "' + v + '" to your local watchlist.', 'ok');
+      showFeedback(res.already ? '"' + v + '" is already in your watchlist.' : 'Saved "' + v + '" to your watchlist.', 'ok');
     });
 
     $('btn-copy-share').addEventListener('click', function () {
       var v = B.normalizeQuery(qInput.value);
       if (!v) {
-        showFeedback('Type a keyword first to copy a shareable link.', 'warn');
+        showFeedback('Type a keyword first to copy a share link.', 'warn');
         qInput.focus();
         return;
       }
       var shareUrl = location.href.split('#')[0] + '#q=' + encodeURIComponent(v);
       copyText(shareUrl, function () {
-        showFeedback('Shareable link copied to clipboard.', 'ok');
+        showFeedback('Share link copied.', 'ok');
       });
     });
 

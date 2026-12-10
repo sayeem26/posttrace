@@ -1,4 +1,4 @@
-/* PostTrace — Browser-local storage for saved watchlist, search history, and visited markers. */
+/* PostTrace: Browser-local storage for saved watchlist, search history, and visited markers. */
 (function (root) {
   'use strict';
 

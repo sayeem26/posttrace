@@ -1,4 +1,4 @@
-/* PostTrace — Pure client-side query & URL builders for the supported platforms. */
+/* PostTrace: Pure client-side query & URL builders for the supported platforms. */
 (function (root) {
   'use strict';
 

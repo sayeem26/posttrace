@@ -1,4 +1,4 @@
-/* PostTrace — Date & views. Runs entirely in the browser, no proxy.
+/* PostTrace: Date & views page. Runs entirely in the browser, no proxy.
    - TikTok and Instagram upload times: decoded from the link itself.
    - TikTok views: tikwm.com public API (readable from any site).
    - YouTube upload time + views: YouTube Data API v3 with a browser API key.
@@ -85,7 +85,7 @@
     }
 
     var u;
-    try { u = new URL(s); } catch (e) { return { error: 'That doesn’t look like a link. Copy the full address of the post and paste it here.' }; }
+    try { u = new URL(s); } catch (e) { return { error: 'That does not look like a link. Copy the full address of the post and paste it here.' }; }
     var host = u.hostname.toLowerCase().replace(/^www\./, '');
 
     if (/(^|\.)tiktok\.com$/.test(host)) {
@@ -108,11 +108,11 @@
 
     if (/(^|\.)instagram\.com$/.test(host) || host === 'instagr.am') {
       if (/^\/share\//.test(u.pathname)) {
-        return { error: 'Instagram “share” links hide the post code. Open the link in your browser, then copy the address it lands on (it contains /p/ or /reel/).' };
+        return { error: 'Instagram "share" links hide the post code. Open the link in your browser, then copy the address it lands on (it contains /p/ or /reel/).' };
       }
       var im = u.pathname.match(/\/(?:p|reel|reels|tv)\/([A-Za-z0-9_-]{5,})/);
       if (im) return { platform: 'instagram', id: im[1], url: 'https://www.instagram.com/p/' + im[1] + '/' };
-      return { error: 'This Instagram link isn’t a post. Open the post or reel and copy its link (it contains /p/ or /reel/).' };
+      return { error: 'This Instagram link is not a post. Open the post or reel and copy its link (it contains /p/ or /reel/).' };
     }
 
     return { error: 'PostTrace can read TikTok, YouTube and Instagram links here.' };
@@ -184,10 +184,10 @@
       if (/pars|not.*found|exist|private|deleted|unavailable/i.test(msg)) {
         throw { message: 'TikTok has no public data for this video. It may be private, removed, or the link may be incomplete.' };
       }
-      throw { message: 'The TikTok views service didn’t answer this time' + (msg ? ' (' + msg + ')' : '') + '. Try again in a moment.' };
+      throw { message: 'The TikTok views service did not answer' + (msg ? ' (' + msg + ')' : '') + '. Try again in a moment.' };
     }, function (e) {
       if (attempt < 1) return wait(1300).then(function () { return tiktokStats(link, attempt + 1); });
-      throw { message: e && e.code === 'timeout' ? 'The TikTok views service took too long to answer. Try again in a moment.' : 'Couldn’t reach the TikTok views service (tikwm.com). Check your internet connection or try again.' };
+      throw { message: e && e.code === 'timeout' ? 'The TikTok views service took too long to answer. Try again in a moment.' : 'Could not reach the TikTok views service (tikwm.com). Check your internet connection or try again.' };
     });
   }
 
@@ -195,11 +195,11 @@
     var err = r.body && r.body.error || {};
     var reason = (err.errors && err.errors[0] && err.errors[0].reason) || (err.details && err.details[0] && err.details[0].reason) || '';
     var msg = String(err.message || '');
-    if (/keyInvalid|API_KEY_INVALID/i.test(reason + msg)) return 'The YouTube API key isn’t valid. Please tell the site owner.';
-    if (/quota/i.test(reason + msg)) return 'The YouTube API key has used today’s free quota. It resets at midnight Pacific time (around 2 PM in Bangladesh).';
-    if (/referer|referrer|blocked|ipRefererBlocked|API_KEY_HTTP_REFERRER_BLOCKED/i.test(reason + msg)) return 'The site’s YouTube key isn’t allowed on this address.';
-    if (/accessNotConfigured|SERVICE_DISABLED|has not been used|disabled/i.test(reason + msg)) return 'YouTube Data API v3 isn’t turned on for this key’s Google Cloud project.';
-    return 'YouTube didn’t answer (' + (msg || 'status ' + r.status) + ').';
+    if (/keyInvalid|API_KEY_INVALID/i.test(reason + msg)) return 'The YouTube API key is not valid. Please tell the site owner.';
+    if (/quota/i.test(reason + msg)) return 'The YouTube API key has used up its free quota for today. It resets at midnight Pacific time (around 2 PM in Bangladesh).';
+    if (/referer|referrer|blocked|ipRefererBlocked|API_KEY_HTTP_REFERRER_BLOCKED/i.test(reason + msg)) return 'The YouTube key on this site is not allowed on this address.';
+    if (/accessNotConfigured|SERVICE_DISABLED|has not been used|disabled/i.test(reason + msg)) return 'YouTube Data API v3 is not turned on in the Google Cloud project for this key.';
+    return 'YouTube did not answer (' + (msg || 'status ' + r.status) + ').';
   }
 
   function youtubeData(id) {
@@ -220,7 +220,7 @@
           source: 'YouTube Data API'
         };
       }, function () {
-        throw { message: 'Couldn’t reach YouTube. Check your internet connection and try again.' };
+        throw { message: 'Could not reach YouTube. Check your internet connection and try again.' };
       });
     }
     // No key: title from oEmbed, approximate views from Return YouTube Dislike.
@@ -230,7 +230,7 @@
     ]).then(function (res) {
       var o = res[0] && res[0].ok ? res[0].body : null;
       var ryd = res[1] && res[1].ok ? res[1].body : null;
-      if (!o && !ryd) throw { message: 'This YouTube video couldn’t be found. It may be private or removed.' };
+      if (!o && !ryd) throw { message: 'This YouTube video could not be found. It may be private or removed.' };
       return {
         title: o && o.title || '', channel: o && o.author_name || '',
         publishedAt: null, precision: 'second',
@@ -283,12 +283,12 @@
     var title = state.title || (state.author ? '@' + state.author : PLATFORM[p].name + ' ' + (p === 'instagram' ? 'post' : 'video'));
     var sub = [];
     if (state.channel) sub.push(state.channel);
-    if (state.authorName && state.author) sub.push(state.authorName);
-    if (state.description) sub.push(state.description);
+    else if (state.description) sub.push(state.description);
+    else if (state.authorName && state.author) sub.push(state.authorName);
 
     var stats = '';
     if (p === 'tiktok') {
-      var hint = state.liveState === 'error' ? 'Couldn’t load' : 'Not available';
+      var hint = state.liveState === 'error' ? 'Could not load' : 'Not available';
       var loading = state.liveState === 'loading';
       stats = statBlock('Views', state.stats && state.stats.views, loading, hint) +
         statBlock('Likes', state.stats && state.stats.likes, loading, hint) +
@@ -297,7 +297,7 @@
         statBlock('Saves', state.stats && state.stats.saves, loading, hint);
     } else if (p === 'youtube') {
       var yl = state.liveState === 'loading';
-      var yh = state.liveState === 'error' ? 'Couldn’t load' : 'Not available';
+      var yh = state.liveState === 'error' ? 'Could not load' : 'Not available';
       stats = statBlock(state.viewsApprox ? 'Views (approximate)' : 'Views', state.stats && state.stats.views, yl, yh) +
         (state.stats && state.stats.likes != null ? statBlock('Likes', state.stats.likes) : '') +
         (state.stats && state.stats.comments != null ? statBlock('Comments', state.stats.comments) : '');
@@ -307,7 +307,7 @@
     if (state.liveState === 'loading' && !state.ms) {
       whenHtml = '<div class="when"><span class="when-skel" aria-hidden="true"></span><span class="when-skel when-skel--sm" aria-hidden="true"></span><span class="sr-only">Loading upload time</span></div>';
     } else if (!state.ms && p === 'youtube' && state.noKey && state.liveState === 'done') {
-      whenHtml = '<div class="when when--empty"><p class="when-date">Upload time not available right now</p><p class="when-zone">YouTube didn’t return the upload time for this video. Try again in a few minutes.</p></div>';
+      whenHtml = '<div class="when when--empty"><p class="when-date">Upload time not available right now</p><p class="when-zone">YouTube did not return the upload time for this video. Try again in a few minutes.</p></div>';
     } else {
       whenHtml = timeBlock(state.ms, state.precision, state.liveState === 'error' ? 'Upload time not available' : null);
     }
@@ -317,15 +317,15 @@
       rows.push(['UTC', state.precision === 'day' ? utcString(state.ms, false) : utcString(state.ms, true)]);
       if (state.precision !== 'day') rows.push(['Unix time', String(Math.floor(state.ms / 1000))]);
     }
-    rows.push([p === 'instagram' ? 'Post code' : 'Video ID', state.id || '—']);
+    rows.push([p === 'instagram' ? 'Post code' : 'Video ID', state.id || 'Not available']);
     if (state.mediaId) rows.push(['Media ID', state.mediaId]);
-    rows.push(['Time source', state.source || '—']);
+    rows.push(['Time source', state.source || 'Not available']);
     if (state.liveStartedMs) rows.push(['Live stream started', fmtShort.format(new Date(state.liveStartedMs)) + ', ' + fmtShortTime.format(new Date(state.liveStartedMs)) + ' Bangladesh time']);
     if (state.statsSource && state.stats && state.stats.views != null) rows.push(['Counts from', state.statsSource]);
     if (state.fetchedAt) rows.push(['Counts checked', fmtShort.format(new Date(state.fetchedAt)) + ', ' + fmtShortTime.format(new Date(state.fetchedAt)) + ' Bangladesh time']);
 
     var note = '';
-    if (p === 'instagram') note = 'Read from the post’s code. This is when Instagram created the post, which can be a few seconds before it went public.';
+    if (p === 'instagram') note = 'Read from the post code. This is when Instagram created the post, which can be a few seconds before it went public.';
     else if (p === 'tiktok' && state.source === 'Read from the video ID') note = 'Read from the video ID, which TikTok creates at the moment of upload.';
     if (state.liveError) note = (note ? note + ' ' : '') + state.liveError;
 
@@ -333,7 +333,7 @@
       '<article class="ins-card">' +
         '<header class="ins-head">' + logo(p) +
           '<div class="ins-title"><h2>' + esc(title) + '</h2>' +
-            (sub.length ? '<p>' + esc(sub.join(' — ').slice(0, 160)) + '</p>' : '<p>' + esc(PLATFORM[p].name) + '</p>') +
+            (sub.length ? '<p>' + esc(sub[0].slice(0, 160)) + '</p>' : '<p>' + esc(PLATFORM[p].name) + '</p>') +
           '</div>' +
           (state.url ? '<a class="btn btn-sm" href="' + esc(state.url) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open post</a>' : '') +
         '</header>' +
@@ -409,7 +409,7 @@
 
     if (d.platform === 'instagram') {
       var ig = instagramTime(d.id);
-      if (!ig || !plausible(ig.ms)) { showError('PostTrace couldn’t read a date from this Instagram link. Check that the post code was copied in full.'); $('ins-result').hidden = true; return; }
+      if (!ig || !plausible(ig.ms)) { showError('PostTrace could not read a date from this Instagram link. Check that the post code was copied in full.'); $('ins-result').hidden = true; return; }
       state.ms = ig.ms; state.mediaId = ig.mediaId; state.precision = 'second';
       state.source = 'Read from the post code';
       render(state); remember(state);
@@ -442,7 +442,7 @@
       }, function (err) {
         if (my !== token) return;
         state.liveState = 'error';
-        state.liveError = (err && err.message) || 'Views couldn’t be loaded right now.';
+        state.liveError = (err && err.message) || 'Views could not be loaded right now.';
         render(state);
       });
       return;
@@ -468,7 +468,7 @@
       }, function (err) {
         if (my !== token) return;
         state.liveState = 'error';
-        state.liveError = (err && err.message) || 'YouTube data couldn’t be loaded right now.';
+        state.liveError = (err && err.message) || 'YouTube data could not be loaded right now.';
         render(state);
       });
     }
@@ -490,7 +490,7 @@
     var body = $('ins-recent-list');
     wrap.hidden = !list.length;
     body.innerHTML = list.map(function (x, i) {
-      var when = x.ms ? fmtShort.format(new Date(x.ms)) + (x.precision === 'day' ? '' : ', ' + fmtShortTime.format(new Date(x.ms))) : '—';
+      var when = x.ms ? fmtShort.format(new Date(x.ms)) + (x.precision === 'day' ? '' : ', ' + fmtShortTime.format(new Date(x.ms))) : 'No date';
       var label = x.title || (PLATFORM[x.platform].name + ' ' + x.id);
       return '<li><button type="button" class="recent-row" data-i="' + i + '">' +
         logo(x.platform) +

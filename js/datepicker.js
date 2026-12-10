@@ -1,4 +1,4 @@
-/* PostTrace — calendar popover for date/month inputs and steppers for number inputs.
+/* PostTrace: calendar popover for date/month inputs and steppers for number inputs.
    Native inputs stay the source of truth: the picker writes .value and fires
    'input' + 'change', so every existing listener keeps working. */
 (function () {
