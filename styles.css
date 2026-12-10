@@ -2658,75 +2658,6 @@ kbd {
   color: var(--ink);
 }
 
-.key-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 40px;
-  align-items: start;
-}
-
-.key-steps {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-  display: grid;
-  gap: 14px;
-}
-
-.key-steps li {
-  position: relative;
-  padding-left: 38px;
-  font-size: 14.5px;
-  color: var(--ink-secondary);
-  line-height: 1.6;
-  counter-increment: step;
-}
-
-.key-steps li::before {
-  content: counter(step);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  font-size: 12.5px;
-  font-weight: 650;
-  color: var(--ink);
-}
-
-.key-steps strong {
-  color: var(--ink);
-  font-weight: 650;
-}
-
-.key-steps code,
-#yt-key .helper-note code {
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  background: var(--surface-sunk);
-  padding: 1px 5px;
-  border-radius: 4px;
-  color: var(--ink);
-}
-
-.key-box {
-  padding: 22px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-}
-
-.key-box .live-form .field--wide {
-  max-width: none;
-  flex-basis: 100%;
-}
-
 .caps li[data-tt] .cap-state::before {
   background: var(--ok);
 }
@@ -2740,11 +2671,6 @@ kbd {
 }
 
 @media (max-width: 980px) {
-  .key-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
   .caps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
