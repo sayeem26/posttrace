@@ -2186,7 +2186,7 @@ kbd {
   margin: 18px 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -2354,6 +2354,31 @@ kbd {
 .when--empty .when-date {
   font-size: 20px;
   color: var(--ink);
+}
+
+.pin-steps {
+  margin: 18px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--ink-secondary);
+}
+
+.pin-steps a:not(.btn) {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.pin-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#pin-bm {
+  cursor: grab;
 }
 
 .when-skel,

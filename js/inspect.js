@@ -3,7 +3,11 @@
    - TikTok views: tikwm.com public API (readable from any site).
    - YouTube upload time + views: YouTube Data API v3 with a browser API key.
      Without a key, title comes from YouTube oEmbed and an approximate view
-     count from returnyoutubedislikeapi.com. */
+     count from returnyoutubedislikeapi.com.
+   - Pinterest title, accounts and saves: Pinterest's public widget API. It has
+     no date, and browsers cannot read pin pages from another site, so the date
+     comes from a bookmark the user runs on the pin page itself. The bookmark
+     returns to this page with #pin=<id>&t=<unix seconds>&r=<1 if repin>. */
 (function () {
   'use strict';
 
@@ -11,12 +15,15 @@
   var IG_EPOCH = 1314220021721n;
   var IG_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   var STORE_KEY = 'posttrace.checks.v1';
-  var ICONS = {"tiktok": "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z", "youtube": "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z", "instagram": "M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"};
+  var ICONS = {"pinterest": "M12 0C5.4 0 0 5.4 0 12c0 5.1 3.2 9.4 7.6 11.2-.1-.9-.2-2.4 0-3.4.2-.9 1.4-6 1.4-6s-.4-.7-.4-1.8c0-1.7 1-2.9 2.2-2.9 1 0 1.5.8 1.5 1.7 0 1-.7 2.6-1 4-.3 1.2.6 2.2 1.8 2.2 2.1 0 3.8-2.2 3.8-5.5 0-2.9-2.1-4.9-5-4.9-3.4 0-5.4 2.6-5.4 5.2 0 1 .4 2.1.9 2.7.1.1.1.2.1.3-.1.4-.3 1.2-.3 1.4-.1.2-.2.3-.4.2-1.5-.7-2.4-2.9-2.4-4.6 0-3.8 2.7-7.3 7.9-7.3 4.2 0 7.4 3 7.4 6.9 0 4.1-2.6 7.5-6.2 7.5-1.2 0-2.4-.6-2.8-1.4l-.7 2.8c-.3 1-1 2.4-1.5 3.1 1.1.3 2.3.5 3.6.5 6.6 0 12-5.4 12-12S18.6 0 12 0Z", "tiktok": "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z", "youtube": "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z", "instagram": "M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"};
   var PLATFORM = {
     tiktok: { name: 'TikTok', bg: '#000000' },
     youtube: { name: 'YouTube', bg: '#FF0000' },
+    pinterest: { name: 'Pinterest', bg: '#E60023' },
     instagram: { name: 'Instagram', bg: 'radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%)' }
   };
+
+  var NOUN = { tiktok: 'video', youtube: 'video', instagram: 'post', pinterest: 'pin' };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -76,8 +83,8 @@
   /* ---------------- Link parsing ---------------- */
   function detect(raw) {
     var s = String(raw || '').trim();
-    if (!s) return { error: 'Paste a TikTok, YouTube or Instagram link first.' };
-    if (!/^https?:\/\//i.test(s) && /^(www\.|m\.|vm\.|vt\.)?(tiktok|youtube|youtu|instagram|instagr)\./i.test(s)) s = 'https://' + s;
+    if (!s) return { error: 'Paste a TikTok, YouTube, Instagram or Pinterest link first.' };
+    if (!/^https?:\/\//i.test(s) && /^(www\.|m\.|vm\.|vt\.|[a-z]{2}\.)?(tiktok|youtube|youtu|instagram|instagr|pinterest|pin)\./i.test(s)) s = 'https://' + s;
 
     if (/^\d{17,21}$/.test(s)) return { platform: 'tiktok', id: s, url: '' };
     if (/^[A-Za-z0-9_-]{11}$/.test(s) && /[A-Z]/.test(s) && /[a-z]/.test(s) && !/^\d+$/.test(s)) {
@@ -115,7 +122,16 @@
       return { error: 'This Instagram link is not a post. Open the post or reel and copy its link (it contains /p/ or /reel/).' };
     }
 
-    return { error: 'PostTrace can read TikTok, YouTube and Instagram links here.' };
+    if (host === 'pin.it') {
+      return { error: 'Short pin.it links hide the pin number. Open the link in your browser, then copy the address it lands on (it contains /pin/).' };
+    }
+    if (/^([a-z]{2,3}\.)?pinterest\.(com|[a-z]{2}|(com|co)\.[a-z]{2})$/.test(host)) {
+      var pm = u.pathname.match(/^\/pin\/(?:[^\/]*--)?(\d{6,22})(?:\/|$)/);
+      if (pm) return { platform: 'pinterest', id: pm[1], url: 'https://www.pinterest.com/pin/' + pm[1] + '/' };
+      return { error: 'This Pinterest link is not a pin. Open the pin and copy its link (it contains /pin/ and a number).' };
+    }
+
+    return { error: 'PostTrace can read TikTok, YouTube, Instagram and Pinterest links here.' };
   }
 
   function tiktokTime(id) {
@@ -241,6 +257,76 @@
     });
   }
 
+  /* ---------------- Pinterest ---------------- */
+  function pinData(id) {
+    return getJson('https://widgets.pinterest.com/v3/pidgets/pins/info/?pin_ids=' + encodeURIComponent(id)).then(function (r) {
+      var p = r.body && r.body.data && r.body.data[0];
+      if (!r.ok || !r.body || r.body.status !== 'success') throw { message: 'Pinterest did not answer. Try again in a moment.' };
+      if (!p) throw { message: 'Pinterest has no public data for this pin. It may be private, removed, or the link may be incomplete.' };
+      var who = function (x) {
+        var url = x && String(x.profile_url || '');
+        return x ? { name: x.full_name || '', url: /^https:\/\/([a-z]+\.)?pinterest\.com\/[^\/]+\/?$/.test(url) ? url.replace(/\/?$/, '/') : '' } : null;
+      };
+      var meta = p.story_pin_data && p.story_pin_data.metadata || {};
+      var agg = p.aggregated_pin_data && p.aggregated_pin_data.aggregated_stats || {};
+      return {
+        title: String(meta.pin_title || p.description || '').trim(),
+        pinner: who(p.pinner), creator: who(p.native_creator),
+        saves: agg.saves == null ? null : +agg.saves
+      };
+    }, function () {
+      throw { message: 'Could not reach Pinterest. Check your internet connection and try again.' };
+    });
+  }
+
+  /* Runs on a pin page, not here: must stay self-contained. */
+  function pinBookmark(base) {
+    var m = /(^|\.)pinterest\./.test(location.hostname) && location.pathname.match(/^\/pin\/(?:[^\/]*--)?(\d+)/);
+    if (!m) { alert('Open a Pinterest pin first, then click this bookmark.'); return; }
+    fetch('/pin/' + m[1] + '/').then(function (r) { return r.text(); }).then(function (html) {
+      var pin = null;
+      function walk(o, depth) {
+        if (pin || !o || typeof o !== 'object' || depth > 30) return;
+        if (String(o.id) === m[1] && o.created_at) { pin = o; return; }
+        for (var k in o) walk(o[k], depth + 1);
+      }
+      new DOMParser().parseFromString(html, 'text/html').querySelectorAll('script').forEach(function (s) {
+        try { walk(JSON.parse(s.textContent), 0); } catch (e) {}
+      });
+      var t = pin && Math.floor(Date.parse(pin.created_at) / 1000);
+      if (!t) throw 0;
+      var url = base + '#pin=' + m[1] + '&t=' + t + (pin.is_repin == null ? '' : '&r=' + (pin.is_repin ? 1 : 0));
+      if (!window.open(url)) location.href = url;
+    }).catch(function () { alert('PostTrace could not find a date on this pin. Reload the page and try again.'); });
+  }
+  function bookmarkHref() {
+    var code = '(' + pinBookmark.toString().replace(/\n\s*/g, ' ') + ')(' + JSON.stringify(location.href.split(/[?#]/)[0]) + ')';
+    return 'javascript:' + encodeURIComponent(code);
+  }
+
+  function pinSteps(state) {
+    return '<div class="when when--empty"><p class="when-date">One more step to get the date</p>' +
+      '<p class="when-zone">Pinterest only shows a pin\u2019s date to its own pages, so PostTrace reads it with a bookmark.</p>' +
+      '<ol class="pin-steps">' +
+        '<li><span>First time only: drag this button to your bookmarks bar.</span>' +
+          '<span class="pin-row"><a class="btn btn-sm" id="pin-bm" href="' + esc(bookmarkHref()) + '">Get pin date</a>' +
+          '<button type="button" class="btn btn-sm btn-ghost" id="pin-bm-copy">Copy bookmark code</button></span></li>' +
+        '<li><span><a href="' + esc(state.url) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open the pin</a> on Pinterest.</span></li>' +
+        '<li><span>Click the <strong>Get pin date</strong> bookmark. The date opens here.</span></li>' +
+      '</ol></div>';
+  }
+  function bindPinSteps() {
+    var bm = $('pin-bm');
+    if (!bm) return;
+    bm.addEventListener('click', function (e) {
+      e.preventDefault();
+      $('ins-feedback').textContent = 'Drag it to your bookmarks bar instead of clicking it.';
+    });
+    $('pin-bm-copy').addEventListener('click', function () {
+      copyText(bookmarkHref(), 'Copied. Add a new bookmark and paste this as its address.');
+    });
+  }
+
   /* ---------------- Storage ---------------- */
   function loadChecks() {
     try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); } catch (e) { return []; }
@@ -280,7 +366,7 @@
     current = state;
     var box = $('ins-result');
     var p = state.platform;
-    var title = state.title || (state.author ? '@' + state.author : PLATFORM[p].name + ' ' + (p === 'instagram' ? 'post' : 'video'));
+    var title = state.title || (state.author ? '@' + state.author : PLATFORM[p].name + ' ' + NOUN[p]);
     var sub = [];
     if (state.channel) sub.push(state.channel);
     else if (state.description) sub.push(state.description);
@@ -301,10 +387,14 @@
       stats = statBlock(state.viewsApprox ? 'Views (approximate)' : 'Views', state.stats && state.stats.views, yl, yh) +
         (state.stats && state.stats.likes != null ? statBlock('Likes', state.stats.likes) : '') +
         (state.stats && state.stats.comments != null ? statBlock('Comments', state.stats.comments) : '');
+    } else if (p === 'pinterest') {
+      stats = statBlock('Saves (all copies of this pin)', state.stats && state.stats.saves, state.liveState === 'loading', state.liveState === 'error' ? 'Could not load' : 'Not available');
     }
 
     var whenHtml;
-    if (state.liveState === 'loading' && !state.ms) {
+    if (p === 'pinterest' && !state.ms) {
+      whenHtml = state.liveState === 'error' ? timeBlock(null) : pinSteps(state);
+    } else if (state.liveState === 'loading' && !state.ms) {
       whenHtml = '<div class="when"><span class="when-skel" aria-hidden="true"></span><span class="when-skel when-skel--sm" aria-hidden="true"></span><span class="sr-only">Loading upload time</span></div>';
     } else if (!state.ms && p === 'youtube' && state.noKey && state.liveState === 'done') {
       whenHtml = '<div class="when when--empty"><p class="when-date">Upload time not available right now</p><p class="when-zone">YouTube did not return the upload time for this video. Try again in a few minutes.</p></div>';
@@ -317,16 +407,27 @@
       rows.push(['UTC', state.precision === 'day' ? utcString(state.ms, false) : utcString(state.ms, true)]);
       if (state.precision !== 'day') rows.push(['Unix time', String(Math.floor(state.ms / 1000))]);
     }
-    rows.push([p === 'instagram' ? 'Post code' : 'Video ID', state.id || 'Not available']);
+    rows.push([p === 'instagram' ? 'Post code' : p === 'pinterest' ? 'Pin ID' : 'Video ID', state.id || 'Not available']);
     if (state.mediaId) rows.push(['Media ID', state.mediaId]);
     rows.push(['Time source', state.source || 'Not available']);
     if (state.liveStartedMs) rows.push(['Live stream started', fmtShort.format(new Date(state.liveStartedMs)) + ', ' + fmtShortTime.format(new Date(state.liveStartedMs)) + ' Bangladesh time']);
-    if (state.statsSource && state.stats && state.stats.views != null) rows.push(['Counts from', state.statsSource]);
+    if (p === 'pinterest') {
+      if (state.repin != null) rows.push(['Type', state.repin ? 'Repin (a saved copy)' : 'Original pin']);
+      if (state.pinner && state.pinner.name) rows.push(['Pinned by', state.pinner.name]);
+      if (state.creator && state.creator.name) rows.push(['Original uploader', state.creator.name]);
+    }
+    if (state.statsSource && state.stats && (state.stats.views != null || p === 'pinterest')) rows.push(['Counts from', state.statsSource]);
     if (state.fetchedAt) rows.push(['Counts checked', fmtShort.format(new Date(state.fetchedAt)) + ', ' + fmtShortTime.format(new Date(state.fetchedAt)) + ' Bangladesh time']);
 
     var note = '';
     if (p === 'instagram') note = 'Read from the post code. This is when Instagram created the post, which can be a few seconds before it went public.';
     else if (p === 'tiktok' && state.source === 'Read from the video ID') note = 'Read from the video ID, which TikTok creates at the moment of upload.';
+    else if (p === 'pinterest' && state.ms) {
+      note = state.repin ? 'This is a repin. The date is when this copy was saved, so the original pin is older.'
+        : state.repin === false ? 'Pinterest marks this pin as uploaded, not repinned. The image or video itself may be older or come from another site.' : '';
+      if (state.fromLink) note += ' The date came in through the page address, so if someone sent you this result, run the bookmark yourself to confirm it.';
+      note = note.trim();
+    }
     if (state.liveError) note = (note ? note + ' ' : '') + state.liveError;
 
     box.innerHTML =
@@ -343,6 +444,7 @@
         '</div>' +
         '<dl class="ins-meta">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' +
         (note ? '<p class="ins-note">' + esc(note) + '</p>' : '') +
+        (p === 'pinterest' && isCopy(state) && state.creator.url ? '<p class="ins-note"><a href="' + esc(state.creator.url + '_saved/') + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Look for the original on ' + esc(state.creator.name || 'the uploader') + '\u2019s boards</a></p>' : '') +
         '<footer class="ins-actions">' +
           '<button type="button" class="btn btn-primary btn-md" id="ins-copy"' + (state.ms || (state.stats && state.stats.views != null) ? '' : ' disabled') + '>Copy for report</button>' +
           '<span class="ins-feedback" id="ins-feedback" aria-live="polite"></span>' +
@@ -350,21 +452,32 @@
       '</article>';
     box.hidden = false;
     $('ins-copy').addEventListener('click', copyReport);
+    bindPinSteps();
+  }
+
+  /* A pin is a copy if Pinterest says so, or if someone other than the uploader pinned it. */
+  function isCopy(s) {
+    if (!s.creator) return false;
+    return s.repin === true || Boolean(s.repin == null && s.pinner && s.pinner.url && s.creator.url && s.pinner.url !== s.creator.url);
   }
 
   function reportText(s) {
     var lines = [];
     var who = s.title || (s.author ? '@' + s.author : '');
-    lines.push(PLATFORM[s.platform].name + (s.platform === 'instagram' ? ' post' : ' video') + (who ? ': ' + who : ''));
+    lines.push(PLATFORM[s.platform].name + ' ' + NOUN[s.platform] + (who ? ': ' + who : ''));
     if (s.url) lines.push(s.url);
     if (s.ms) {
       var d = new Date(s.ms);
-      lines.push('Posted: ' + fmtDate.format(d) + (s.precision === 'day' ? '' : ', ' + fmtTime.format(d)) + ' Bangladesh time (' + bdOffset(s.ms) + ')' +
+      lines.push((s.platform === 'pinterest' && s.repin ? 'Repinned: ' : 'Posted: ') + fmtDate.format(d) + (s.precision === 'day' ? '' : ', ' + fmtTime.format(d)) + ' Bangladesh time (' + bdOffset(s.ms) + ')' +
         ' / ' + (s.precision === 'day' ? utcString(s.ms, false) : utcString(s.ms, true)));
+    }
+    if (s.platform === 'pinterest') {
+      if (s.pinner && s.pinner.name) lines.push('Pinned by: ' + s.pinner.name + (s.pinner.url ? ' (' + s.pinner.url + ')' : ''));
+      if (isCopy(s)) lines.push('Original uploader: ' + s.creator.name + (s.creator.url ? ' (' + s.creator.url + ')' : ''));
     }
     if (s.stats) {
       var parts = [];
-      [['views', 'Views'], ['likes', 'Likes'], ['comments', 'Comments'], ['shares', 'Shares'], ['saves', 'Saves']].forEach(function (k) {
+      [['views', 'Views'], ['likes', 'Likes'], ['comments', 'Comments'], ['shares', 'Shares'], ['saves', s.platform === 'pinterest' ? 'Saves (all copies)' : 'Saves']].forEach(function (k) {
         if (s.stats[k[0]] != null) parts.push(k[1] + (k[0] === 'views' && s.viewsApprox ? ' (approx.)' : '') + ' ' + full(s.stats[k[0]]));
       });
       if (parts.length) {
@@ -376,11 +489,13 @@
   }
 
   function copyReport() {
-    if (!current) return;
-    var text = reportText(current);
+    if (current) copyText(reportText(current), 'Copied to clipboard', 1800);
+  }
+
+  function copyText(text, message, clearAfter) {
     var done = function () {
       var fb = $('ins-feedback');
-      if (fb) { fb.textContent = 'Copied to clipboard'; setTimeout(function () { if (fb) fb.textContent = ''; }, 1800); }
+      if (fb) { fb.textContent = message; if (clearAfter) setTimeout(function () { fb.textContent = ''; }, clearAfter); }
     };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
     else fallback();
@@ -400,7 +515,7 @@
   }
 
   /* ---------------- Run a check ---------------- */
-  function check(raw) {
+  function check(raw, pinned) {
     showError('');
     var d = detect(raw);
     if (d.error) { showError(d.error); $('ins-result').hidden = true; return; }
@@ -413,6 +528,32 @@
       state.ms = ig.ms; state.mediaId = ig.mediaId; state.precision = 'second';
       state.source = 'Read from the post code';
       render(state); remember(state);
+      return;
+    }
+
+    if (d.platform === 'pinterest') {
+      var known = pinned || loadChecks().filter(function (x) { return x.platform === 'pinterest' && x.id === d.id && x.ms; })[0];
+      if (known) {
+        state.ms = known.ms; state.precision = 'second'; state.repin = known.repin; state.fromLink = Boolean(pinned);
+        state.source = pinned ? 'Pinterest page, read by the bookmark' : 'Saved from your earlier check';
+      }
+      state.liveState = 'loading';
+      render(state);
+      if (state.ms) remember(state);
+      pinData(d.id).then(function (res) {
+        if (my !== token) return;
+        state.title = res.title; state.pinner = res.pinner; state.creator = res.creator;
+        if (res.pinner) state.channel = res.pinner.name;
+        state.stats = { saves: res.saves };
+        state.statsSource = 'Pinterest'; state.fetchedAt = new Date().toISOString();
+        state.liveState = 'done';
+        render(state); remember(state);
+      }, function (err) {
+        if (my !== token) return;
+        state.liveState = 'error';
+        state.liveError = (err && err.message) || 'Pinterest data could not be loaded right now.';
+        render(state);
+      });
       return;
     }
 
@@ -477,7 +618,7 @@
   function remember(s) {
     saveCheck({
       platform: s.platform, id: s.id, url: s.url, title: s.title || (s.author ? '@' + s.author : ''),
-      ms: s.ms || null, precision: s.precision || 'second',
+      ms: s.ms || null, precision: s.precision || 'second', repin: s.repin,
       views: s.stats && s.stats.views != null ? s.stats.views : null,
       checkedAt: Date.now()
     });
@@ -499,6 +640,18 @@
         '<span class="recent-views">' + (x.views != null ? esc(compact(x.views)) + ' views' : '') + '</span>' +
       '</button></li>';
     }).join('');
+  }
+
+  /* Result sent back by the Pinterest bookmark. */
+  function readPinHash() {
+    var m = location.hash.match(/^#pin=(\d{6,22})&t=(\d{9,11})(?:&r=([01]))?$/);
+    if (!m) return false;
+    var ms = +m[2] * 1000;
+    var url = 'https://www.pinterest.com/pin/' + m[1] + '/';
+    $('ins-q').value = url;
+    if (!plausible(ms)) { showError('The date in this link is not a valid Pinterest date.'); return true; }
+    check(url, { ms: ms, repin: m[3] ? m[3] === '1' : undefined });
+    return true;
   }
 
   function init() {
@@ -528,6 +681,9 @@
 
     renderRecent();
 
+    window.addEventListener('hashchange', readPinHash);
+    if (readPinHash()) return;
+
     var m = location.hash.match(/[#&]u=([^&]+)/);
     if (m) {
       try { input.value = decodeURIComponent(m[1]); } catch (e) { input.value = m[1]; }
@@ -536,7 +692,7 @@
   }
 
 
-  window.PostTraceInspect = { detect: detect, tiktokTime: tiktokTime, instagramTime: instagramTime, reportText: reportText };
+  window.PostTraceInspect = { detect: detect, tiktokTime: tiktokTime, instagramTime: instagramTime, bookmarkHref: bookmarkHref, reportText: reportText };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

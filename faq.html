@@ -9,7 +9,7 @@
   <meta name="author" content="Sayeem Hasan">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316181d'/%3E%3Ccircle cx='14' cy='14' r='6.5' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3Cpath d='M19 19l6 6' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <div class="container">
@@ -132,7 +132,7 @@
           <h2 id="date-views-h">Post date &amp; views</h2>
           <details class="faq-item">
             <summary><span>What can the Date &amp; views page tell me?</span><i aria-hidden="true"></i></summary>
-            <div class="faq-answer"><p>Paste a post link and it shows when the post went up, in Bangladesh time (UTC+6), along with the time in UTC. It works for four things:</p><ul><li><strong>TikTok upload time</strong>, read from the video ID in the link.</li><li><strong>TikTok views</strong>, plus likes, comments, shares and saves.</li><li><strong>YouTube upload time</strong> and views.</li><li><strong>Instagram post time</strong> for posts and reels, read from the post code in the link.</li></ul></div>
+            <div class="faq-answer"><p>Paste a post link and it shows when the post went up, in Bangladesh time (UTC+6), along with the time in UTC. It works for five things:</p><ul><li><strong>TikTok upload time</strong>, read from the video ID in the link.</li><li><strong>TikTok views</strong>, plus likes, comments, shares and saves.</li><li><strong>YouTube upload time</strong> and views.</li><li><strong>Instagram post time</strong> for posts and reels, read from the post code in the link.</li><li><strong>Pinterest pin date</strong>, read from the pin page with a bookmark.</li></ul></div>
           </details>
           <details class="faq-item">
             <summary><span>How can a link contain the upload time?</span><i aria-hidden="true"></i></summary>
@@ -143,8 +143,12 @@
             <div class="faq-answer"><p>Both are fetched straight from your browser. There is no PostTrace server in between.</p><ul><li><strong>TikTok views</strong> come from tikwm.com, a free public service that reads TikTok's public numbers. The TikTok link you check is sent to tikwm.com.</li><li><strong>YouTube upload times and views</strong> come from YouTube's official Data API. PostTrace already includes a key, so there is nothing to set up.</li></ul><p>TikTok and Instagram upload times never need any of this, because they are read from the link itself.</p></div>
           </details>
           <details class="faq-item">
+            <summary><span>How do I get the date of a Pinterest pin?</span><i aria-hidden="true"></i></summary>
+            <div class="faq-answer"><p>Pinterest does not put the date in the link, and it does not let other sites read it. PostTrace uses a bookmark that runs on the pin page instead:</p><ol><li>Paste the pin link on the Date &amp; views page.</li><li>The first time, drag the <strong>Get pin date</strong> button to your bookmarks bar.</li><li>Open the pin and click the bookmark. The date opens in PostTrace.</li></ol><p>If the pin is a repin, the date is when that copy was saved, not when the original went up. PostTrace tells you this and links to the original uploader's boards so you can look for the first pin.</p></div>
+          </details>
+          <details class="faq-item">
             <summary><span>Which links work?</span><i aria-hidden="true"></i></summary>
-            <div class="faq-answer"><p>Full TikTok video and photo links, TikTok short links (<code>vm.tiktok.com</code>), any YouTube link including Shorts and <code>youtu.be</code>, and Instagram <code>/p/</code>, <code>/reel/</code> and <code>/tv/</code> links. Instagram <code>/share/</code> links hide the post code; open them first and copy the address they land on.</p></div>
+            <div class="faq-answer"><p>Full TikTok video and photo links, TikTok short links (<code>vm.tiktok.com</code>), any YouTube link including Shorts and <code>youtu.be</code>, and Instagram <code>/p/</code>, <code>/reel/</code> and <code>/tv/</code> links, and Pinterest <code>/pin/</code> links. Instagram <code>/share/</code> links hide the post code; open them first and copy the address they land on. Do the same with short <code>pin.it</code> links.</p></div>
           </details>
           <details class="faq-item">
             <summary><span>What does Copy for report give me?</span><i aria-hidden="true"></i></summary>
@@ -170,7 +174,7 @@
           <h2 id="privacy-h">Privacy</h2>
           <details class="faq-item">
             <summary><span>Does PostTrace track me?</span><i aria-hidden="true"></i></summary>
-            <div class="faq-answer"><p>No. There are no analytics, no cookies and no accounts. Search links are built in your browser, and your keywords are not sent anywhere until you open a link. On the Date &amp; views page, a TikTok link you check is sent to tikwm.com to read its views, and a YouTube video ID is sent to YouTube's API. Nothing else leaves your browser.</p></div>
+            <div class="faq-answer"><p>No. There are no analytics, no cookies and no accounts. Search links are built in your browser, and your keywords are not sent anywhere until you open a link. On the Date &amp; views page, a TikTok link you check is sent to tikwm.com to read its views, and a YouTube video ID is sent to YouTube's API. A Pinterest pin number is sent to Pinterest to read its title, accounts and saves. The Pinterest bookmark runs only when you click it, and sends PostTrace only the pin number, its date and whether it is a repin. Nothing else leaves your browser.</p></div>
           </details>
           <details class="faq-item">
             <summary><span>Can the platforms see that I came from PostTrace?</span><i aria-hidden="true"></i></summary>
