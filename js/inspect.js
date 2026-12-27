@@ -6,8 +6,9 @@
      count from returnyoutubedislikeapi.com.
    - Pinterest title, accounts and saves: Pinterest's public widget API. It has
      no date, and browsers cannot read pin pages from another site, so the date
-     comes from a bookmark the user runs on the pin page itself. The bookmark
-     returns to this page with #pin=<id>&t=<unix seconds>&r=<1 if repin>. */
+     comes from a small helper (config: pinterestHelper). If the helper is not
+     set or fails, the page offers a bookmark to run on the pin itself, which
+     returns here with #pin=<id>&t=<unix seconds>&r=<1 if repin>. */
 (function () {
   'use strict';
 
@@ -279,6 +280,16 @@
     });
   }
 
+  /* Date from the helper. Resolves to null when it is not set or did not answer. */
+  function pinDate(id) {
+    var base = String(window.POSTTRACE_CONFIG && window.POSTTRACE_CONFIG.pinterestHelper || '').trim().replace(/\/+$/, '');
+    if (!base) return Promise.resolve(null);
+    return getJson(base + '/?id=' + encodeURIComponent(id)).then(function (r) {
+      var ms = r.ok && r.body && r.body.id === id ? Date.parse(r.body.createdAt) : NaN;
+      return plausible(ms) ? { ms: ms, repin: typeof r.body.repin === 'boolean' ? r.body.repin : undefined } : null;
+    }, function () { return null; });
+  }
+
   /* Runs on a pin page, not here: must stay self-contained. */
   function pinBookmark(base) {
     var m = /(^|\.)pinterest\./.test(location.hostname) && location.pathname.match(/^\/pin\/(?:[^\/]*--)?(\d+)/);
@@ -305,8 +316,8 @@
   }
 
   function pinSteps(state) {
-    return '<div class="when when--empty"><p class="when-date">One more step to get the date</p>' +
-      '<p class="when-zone">Pinterest only shows a pin\u2019s date to its own pages, so PostTrace reads it with a bookmark.</p>' +
+    return '<div class="when when--empty"><p class="when-date">The date did not load automatically</p>' +
+      '<p class="when-zone">Try again in a minute, or read it from the pin yourself with a bookmark:</p>' +
       '<ol class="pin-steps">' +
         '<li><span>First time only: drag this button to your bookmarks bar.</span>' +
           '<span class="pin-row"><a class="btn btn-sm" id="pin-bm" href="' + esc(bookmarkHref()) + '">Get pin date</a>' +
@@ -393,7 +404,9 @@
 
     var whenHtml;
     if (p === 'pinterest' && !state.ms) {
-      whenHtml = state.liveState === 'error' ? timeBlock(null) : pinSteps(state);
+      whenHtml = state.liveState === 'loading'
+        ? '<div class="when"><span class="when-skel" aria-hidden="true"></span><span class="when-skel when-skel--sm" aria-hidden="true"></span><span class="sr-only">Loading pin date</span></div>'
+        : state.liveState === 'error' ? timeBlock(null) : pinSteps(state);
     } else if (state.liveState === 'loading' && !state.ms) {
       whenHtml = '<div class="when"><span class="when-skel" aria-hidden="true"></span><span class="when-skel when-skel--sm" aria-hidden="true"></span><span class="sr-only">Loading upload time</span></div>';
     } else if (!state.ms && p === 'youtube' && state.noKey && state.liveState === 'done') {
@@ -540,15 +553,28 @@
       state.liveState = 'loading';
       render(state);
       if (state.ms) remember(state);
-      pinData(d.id).then(function (res) {
+      Promise.all([
+        pinData(d.id).catch(function (e) { return { failed: e }; }),
+        known ? null : pinDate(d.id)
+      ]).then(function (out) {
         if (my !== token) return;
+        var res = out[0], when = out[1];
+        if (when) {
+          state.ms = when.ms; state.precision = 'second'; state.repin = when.repin;
+          state.source = 'Pinterest pin page';
+        }
+        if (res.failed) {
+          if (state.ms) remember(state);
+          throw res.failed;
+        }
         state.title = res.title; state.pinner = res.pinner; state.creator = res.creator;
         if (res.pinner) state.channel = res.pinner.name;
+        if (state.ms && state.repin == null && isCopy(state)) state.repin = true;
         state.stats = { saves: res.saves };
         state.statsSource = 'Pinterest'; state.fetchedAt = new Date().toISOString();
         state.liveState = 'done';
         render(state); remember(state);
-      }, function (err) {
+      }).catch(function (err) {
         if (my !== token) return;
         state.liveState = 'error';
         state.liveError = (err && err.message) || 'Pinterest data could not be loaded right now.';

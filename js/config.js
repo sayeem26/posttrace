@@ -7,5 +7,7 @@
    in this file is visible to visitors. Leave empty to let each person add
    their own key on the Date & views page. */
 window.POSTTRACE_CONFIG = {
+  // Address of the Cloudflare Worker that reads Pinterest pin dates.
+  pinterestHelper: 'https://posttrace-pinterest.sayeem-ccai.workers.dev',
   youtubeApiKey: 'AIzaSyB0_rW5U5TROOvz2g4qTXot4kLMXDR7S6w'
 };

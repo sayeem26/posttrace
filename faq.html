@@ -132,7 +132,7 @@
           <h2 id="date-views-h">Post date &amp; views</h2>
           <details class="faq-item">
             <summary><span>What can the Date &amp; views page tell me?</span><i aria-hidden="true"></i></summary>
-            <div class="faq-answer"><p>Paste a post link and it shows when the post went up, in Bangladesh time (UTC+6), along with the time in UTC. It works for five things:</p><ul><li><strong>TikTok upload time</strong>, read from the video ID in the link.</li><li><strong>TikTok views</strong>, plus likes, comments, shares and saves.</li><li><strong>YouTube upload time</strong> and views.</li><li><strong>Instagram post time</strong> for posts and reels, read from the post code in the link.</li><li><strong>Pinterest pin date</strong>, read from the pin page with a bookmark.</li></ul></div>
+            <div class="faq-answer"><p>Paste a post link and it shows when the post went up, in Bangladesh time (UTC+6), along with the time in UTC. It works for five things:</p><ul><li><strong>TikTok upload time</strong>, read from the video ID in the link.</li><li><strong>TikTok views</strong>, plus likes, comments, shares and saves.</li><li><strong>YouTube upload time</strong> and views.</li><li><strong>Instagram post time</strong> for posts and reels, read from the post code in the link.</li><li><strong>Pinterest pin date</strong>, read from the public pin page.</li></ul></div>
           </details>
           <details class="faq-item">
             <summary><span>How can a link contain the upload time?</span><i aria-hidden="true"></i></summary>
@@ -140,11 +140,11 @@
           </details>
           <details class="faq-item">
             <summary><span>Where do TikTok views and YouTube dates come from?</span><i aria-hidden="true"></i></summary>
-            <div class="faq-answer"><p>Both are fetched straight from your browser. There is no PostTrace server in between.</p><ul><li><strong>TikTok views</strong> come from tikwm.com, a free public service that reads TikTok's public numbers. The TikTok link you check is sent to tikwm.com.</li><li><strong>YouTube upload times and views</strong> come from YouTube's official Data API. PostTrace already includes a key, so there is nothing to set up.</li></ul><p>TikTok and Instagram upload times never need any of this, because they are read from the link itself.</p></div>
+            <div class="faq-answer"><p>Both are fetched straight from your browser, with no PostTrace server in between.</p><ul><li><strong>TikTok views</strong> come from tikwm.com, a free public service that reads TikTok's public numbers. The TikTok link you check is sent to tikwm.com.</li><li><strong>YouTube upload times and views</strong> come from YouTube's official Data API. PostTrace already includes a key, so there is nothing to set up.</li></ul><p>TikTok and Instagram upload times never need any of this, because they are read from the link itself.</p></div>
           </details>
           <details class="faq-item">
             <summary><span>How do I get the date of a Pinterest pin?</span><i aria-hidden="true"></i></summary>
-            <div class="faq-answer"><p>Pinterest does not put the date in the link, and it does not let other sites read it. PostTrace uses a bookmark that runs on the pin page instead:</p><ol><li>Paste the pin link on the Date &amp; views page.</li><li>The first time, drag the <strong>Get pin date</strong> button to your bookmarks bar.</li><li>Open the pin and click the bookmark. The date opens in PostTrace.</li></ol><p>If the pin is a repin, the date is when that copy was saved, not when the original went up. PostTrace tells you this and links to the original uploader's boards so you can look for the first pin.</p></div>
+            <div class="faq-answer"><p>Paste the pin link and the date appears. Pinterest does not put the date in the link, and browsers cannot read it from another site, so a small PostTrace helper on Cloudflare reads the public pin page and sends back only the date and whether it is a repin. If the helper cannot get the date, the page offers a bookmark that reads it from the pin in your own browser.</p><p>If the pin is a repin, the date is when that copy was saved, not when the original went up. PostTrace tells you this and links to the original uploader's boards so you can look for the first pin.</p></div>
           </details>
           <details class="faq-item">
             <summary><span>Which links work?</span><i aria-hidden="true"></i></summary>
@@ -174,7 +174,7 @@
           <h2 id="privacy-h">Privacy</h2>
           <details class="faq-item">
             <summary><span>Does PostTrace track me?</span><i aria-hidden="true"></i></summary>
-            <div class="faq-answer"><p>No. There are no analytics, no cookies and no accounts. Search links are built in your browser, and your keywords are not sent anywhere until you open a link. On the Date &amp; views page, a TikTok link you check is sent to tikwm.com to read its views, and a YouTube video ID is sent to YouTube's API. A Pinterest pin number is sent to Pinterest to read its title, accounts and saves. The Pinterest bookmark runs only when you click it, and sends PostTrace only the pin number, its date and whether it is a repin. Nothing else leaves your browser.</p></div>
+            <div class="faq-answer"><p>No. There are no analytics, no cookies and no accounts. Search links are built in your browser, and your keywords are not sent anywhere until you open a link. On the Date &amp; views page, a TikTok link you check is sent to tikwm.com to read its views, and a YouTube video ID is sent to YouTube's API. A Pinterest pin number is sent to Pinterest to read its title, accounts and saves, and to the PostTrace helper on Cloudflare to read its date. The helper keeps no list of who asked, though Cloudflare keeps short-term technical logs of requests. Nothing else leaves your browser.</p></div>
           </details>
           <details class="faq-item">
             <summary><span>Can the platforms see that I came from PostTrace?</span><i aria-hidden="true"></i></summary>
